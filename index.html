@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060818">
+<title>Hái Sao Vũ Trụ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#02030a;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;color:#eaf0ff;touch-action:manipulation;overscroll-behavior:none}
+#app{position:relative;margin:0 auto;max-width:480px;height:100vh;height:100dvh;overflow:hidden;background:#060818}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+.hidden{display:none!important}
+/* HUD top */
+#top{position:absolute;left:0;right:0;top:0;padding-top:env(safe-area-inset-top);background:linear-gradient(#050816ee,#050816aa 80%,#0500);z-index:5}
+#ticker{height:22px;overflow:hidden;white-space:nowrap;font-size:12px;line-height:22px;background:linear-gradient(90deg,#5b1d9a,#b0307a,#5b1d9a);position:relative;color:#fff3c4;font-weight:600}
+#tickerIn{position:absolute;left:0;top:0;will-change:transform;padding-left:0}
+#bar{display:flex;gap:5px;align-items:center;padding:4px 6px;height:38px}
+.chip{background:#12183a;border:1px solid #2c3770;border-radius:14px;padding:0 8px;height:28px;display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.xu{color:#ffd45a}.chip.dia{color:#6ee7ff}.chip.rk{color:#d9b8ff;max-width:104px;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:30px;height:30px;border-radius:15px;background:#1a2250;border:1px solid #3a4890;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+#roomInfo{font-size:11px;padding:0 8px 2px;color:#9fb0e8;display:flex;justify-content:space-between;gap:6px;height:18px;line-height:18px}
+#roomInfo b{color:#fff}
+#riL{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#riR{flex:none;white-space:nowrap}
+/* right dock */
+#dock{position:absolute;right:6px;top:150px;display:flex;flex-direction:column;gap:7px;z-index:4}
+#dock button{width:42px;height:42px;border-radius:21px;background:#141c4acc;border:1px solid #4a5bc0;font-size:19px;position:relative;line-height:1}
+#dock button small{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);font-size:8px;background:#000a;border-radius:6px;padding:0 3px;white-space:nowrap}
+#khao{position:absolute;left:6px;top:150px;z-index:4;display:flex;flex-direction:column;gap:6px}
+#khao button{padding:5px 9px;border-radius:14px;font-size:10px;font-weight:700;background:linear-gradient(#e03a3a,#a31616);border:1px solid #ffcf6b;color:#fff3c4;box-shadow:0 0 12px #ff3a3a88}
+#khao button.alt{background:linear-gradient(#7a3cff,#4a1bb8);border-color:#c8a8ff;box-shadow:0 0 12px #8a5aff88}
+/* bottom */
+#bot{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0500,#060818ee 18%,#060818)}
+#chatprev{height:34px;overflow:hidden;font-size:11px;line-height:17px;background:#0b1130cc;border:1px solid #232d66;border-radius:9px;padding:0 8px;margin-bottom:5px;color:#c7d3ff;white-space:nowrap;text-overflow:ellipsis}
+#chatprev div{overflow:hidden;text-overflow:ellipsis}
+#chatprev b{color:#7fd0ff}
+#gear{display:flex;gap:4px;margin-bottom:5px}
+.gchip{flex:1;background:#0f1640;border:1px solid #2f3b82;border-radius:9px;padding:3px 4px;font-size:10px;line-height:13px;text-align:center;min-width:0}
+.gchip b{overflow:hidden;text-overflow:ellipsis;display:block;color:#ffe08a;font-size:11px;white-space:nowrap}
+.gchip.bad{border-color:#ff4a4a;background:#3a0f1a;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+#enh{display:flex;gap:4px;align-items:center;margin-bottom:5px;font-size:10px;color:#b8c5ff}
+#enh span{flex:none;max-width:84px;line-height:11px}
+#enh button{flex:1;height:28px;border-radius:8px;background:#1a2252;border:1px solid #3a4890;font-weight:800;font-size:12px}
+#enh button.on{background:linear-gradient(#ff9a2a,#d1480a);border-color:#ffe08a;color:#fff;box-shadow:0 0 10px #ff9a2a99}
+#enh button small{display:block;font-size:8px;font-weight:500;opacity:.8}
+#acts{display:flex;gap:6px;align-items:stretch}
+#acts .side{flex:1;height:50px;border-radius:12px;font-weight:800;font-size:12px;background:linear-gradient(#2d7bff,#1a46b8);border:1px solid #8cb4ff;line-height:1.1}
+#acts .side.gold{background:linear-gradient(#ffb62a,#c47a05);border-color:#ffe39a;color:#2a1700}
+#btnCast{flex:1.5;height:50px;border-radius:25px;font-weight:900;font-size:17px;letter-spacing:1px;background:radial-gradient(circle at 50% 30%,#5dff9a,#10a050);border:2px solid #c9ffe0;color:#04301a;box-shadow:0 0 16px #3dff8a88}
+#btnCast:disabled{filter:grayscale(.8);opacity:.6}
+/* screens */
+.screen{position:absolute;inset:0;z-index:8;background:radial-gradient(ellipse at 50% 0,#1b1f5a 0,#070a22 55%,#02030a);overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.lb-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo b{display:block;font-size:22px;background:linear-gradient(90deg,#ffe08a,#ff9ad1,#8ad0ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.logo small{color:#8fa0e0;font-size:11px;letter-spacing:2px}
+.rowx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.rcard{border-radius:16px;padding:12px;margin-bottom:10px;border:1px solid #3a4aa8;background:linear-gradient(135deg,#141b52,#0b1034);position:relative;overflow:hidden}
+.rcard h3{margin:0 0 3px;font-size:16px}
+.rcard p{margin:2px 0;font-size:12px;color:#a9b8f0}
+.rcard.vip{border-color:#ffcf6b;background:linear-gradient(135deg,#3a2a08,#1a1030)}
+.rcard.fam{border-color:#ff8fc0;background:linear-gradient(135deg,#3a1040,#101040)}
+.btn{display:inline-block;padding:9px 14px;border-radius:11px;font-weight:800;font-size:13px;background:linear-gradient(#2d7bff,#1a46b8);border:1px solid #8cb4ff;color:#fff}
+.btn.gold{background:linear-gradient(#ffb62a,#c47a05);border-color:#ffe39a;color:#2a1700}
+.btn.red{background:linear-gradient(#e24a4a,#a01818);border-color:#ffb0b0}
+.btn.gray{background:#252d5e;border-color:#46529a}
+.btn.green{background:linear-gradient(#2ed16f,#128a44);border-color:#b8ffd5;color:#03230f}
+.btn:disabled{opacity:.45}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.codein{display:flex;gap:6px;margin-top:8px}
+.codein input{flex:1;min-width:0;height:36px;border-radius:9px;border:1px solid #5a68b8;background:#0a0f33;color:#fff;padding:0 10px;font-size:15px;letter-spacing:3px}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;background:#ffffff22;margin-left:4px;vertical-align:middle}
+.demo{background:#ff3a7a;color:#fff;font-weight:800}
+/* sheet */
+#sheetWrap{position:absolute;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end}
+#sheet{width:100%;max-height:86%;display:flex;flex-direction:column;background:linear-gradient(#10163f,#080b26);border-radius:18px 18px 0 0;border:1px solid #4a5bc0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+#shHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px}
+#shHead b{font-size:16px}
+#shTabs{display:flex;gap:4px;padding:4px 8px;overflow-x:auto;flex:none}
+#shTabs button{flex:none;padding:6px 10px;border-radius:12px;background:#1a2252;border:1px solid #3a4890;font-size:12px;font-weight:700;white-space:nowrap}
+#shTabs button.on{background:linear-gradient(#ffb62a,#c47a05);color:#2a1700;border-color:#ffe39a}
+#shBody{overflow-y:auto;padding:6px 10px 12px;-webkit-overflow-scrolling:touch;flex:1}
+.it{display:flex;align-items:center;gap:8px;background:#121a4a;border:1px solid #2b3780;border-radius:12px;padding:8px;margin-bottom:6px}
+.it .ic{font-size:26px;width:36px;text-align:center;flex:none}
+.it .tx{flex:1;min-width:0;font-size:12px;line-height:1.3}
+.it .tx b{font-size:13px;display:block}
+.it .tx span{color:#9fb0e8}
+.it.eq{border-color:#4aff9a;background:#0f2e2a}
+.it .bs{display:flex;flex-direction:column;gap:4px;flex:none;align-items:stretch}
+.it .bs .btn{padding:6px 9px;font-size:11px;text-align:center;white-space:nowrap}
+.hint{font-size:12px;color:#ffd9a0;background:#3a2410;border:1px solid #805020;border-radius:10px;padding:7px 9px;margin-bottom:8px;line-height:1.35}
+/* toast */
+#toasts{position:absolute;left:8px;right:8px;top:calc(88px + env(safe-area-inset-top));z-index:30;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;background:#101742f2;border:1px solid #6a7be0;border-radius:12px;padding:7px 11px;font-size:12px;max-width:100%;text-align:center;box-shadow:0 4px 14px #000a;animation:tin .2s}
+.toast.good{border-color:#4aff9a}.toast.bad{border-color:#ff5a5a}.toast.warn{border-color:#ffcf6b}
+.toast button{margin-left:6px;padding:3px 8px;border-radius:8px;background:#ffb62a;color:#2a1700;font-weight:800;font-size:11px}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#overlay{position:absolute;inset:0;z-index:25;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px}
+.box{width:100%;background:linear-gradient(#141b52,#0a0e30);border:1px solid #6a7be0;border-radius:16px;padding:14px;text-align:center;max-height:90%;overflow-y:auto}
+.box h3{margin:0 0 6px}.box p{font-size:13px;color:#c0ccff;margin:6px 0}
+.box .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.big{font-size:44px;font-weight:900;color:#ffd45a}
+/* chat */
+.msgs{height:46vh;overflow-y:auto;background:#070b26;border-radius:10px;padding:6px;margin:6px 0;-webkit-overflow-scrolling:touch}
+.msg{font-size:13px;margin-bottom:5px;line-height:1.35}
+.msg b{color:#7fd0ff}.msg.me b{color:#ffd45a}.msg i{font-size:10px;color:#8896d8;font-style:normal;margin-left:4px}
+.chatin{display:flex;gap:6px}
+.chatin input{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid #5a68b8;background:#0a0f33;color:#fff;padding:0 10px;font-size:16px}
+.grid7{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nbc{background:#121a4a;border:1px solid #2b3780;border-radius:10px;padding:7px;font-size:11px;line-height:1.35}
+.nbc b{font-size:12px;display:block}
+.bar{height:6px;background:#0a0f33;border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4a9bff,#9affc8)}
+.muted{color:#8f9ed8;font-size:11px}
+.sec{font-size:12px;font-weight:800;color:#ffd45a;margin:10px 0 4px}
+</style></head><body>
+<div id="app">
+ <canvas id="cv"></canvas>
+ <div id="top" class="hidden">
+  <div id="ticker"><div id="tickerIn"></div></div>
+  <div id="bar">
+   <button class="ibtn" id="bBack">‹</button>
+   <div class="chip xu" id="cXu"></div><div class="chip dia" id="cDia"></div><div class="chip rk" id="cRank"></div>
+   <div style="flex:1"></div>
+   <button class="ibtn" id="bGlobe">🌐</button>
+  </div>
+  <div id="roomInfo"><span id="riL"></span><span id="riR"></span></div>
+ </div>
+ <div id="khao" class="hidden"></div>
+ <div id="dock" class="hidden">
+  <button id="dSeat">🪑<small data-i="seat"></small></button>
+  <button id="dNote">📖<small data-i="notebookS"></small></button>
+  <button id="dReact">⚛️<small data-i="reactorS"></small></button>
+  <button id="dChat">💬<small data-i="chatS"></small></button>
+ </div>
+ <div id="bot" class="hidden">
+  <div id="chatprev"></div>
+  <div id="gear"></div>
+  <div id="enh"></div>
+  <div id="acts">
+   <button class="side" id="bShop"></button>
+   <button id="btnCast"></button>
+   <button class="side gold" id="bTop"></button>
+  </div>
+ </div>
+ <div id="lobby" class="screen"></div>
+ <div id="toasts"></div>
+ <div id="sheetWrap" class="hidden"><div id="sheet"><div id="shHead"><b id="shTitle"></b><button class="ibtn" id="shClose">✕</button></div><div id="shTabs" class="hidden"></div><div id="shBody"></div></div></div>
+ <div id="overlay" class="hidden"></div>
+</div>
+<script>
+'use strict';
+/* ====== helpers ====== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Math.round(n).toLocaleString('de-DE');
+const now=()=>Date.now();
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+
+/* ====== i18n (vi, en, zh-CN, ko, ja ; zh-TW derived) ====== */
+const LANGS=[['vi','Tiếng Việt'],['en','English'],['zh','中文(简体)'],['zh-TW','中文(繁體)'],['ko','한국어'],['ja','日本語']];
+const LI={vi:0,en:1,zh:2,'zh-TW':2,ko:3,ja:4};
+const TW_MAP='开開币幣钻鑽级級购購买買门門铺鋪线線钩鉤绞絞盘盤机機获獲说說语語设設选選择擇户戶间間与與个個们們这這点點击擊战戰钱錢号號码碼请請创創进進离離关關闭閉确確认認满滿补補优優惠惠礼禮赠贈税稅费費举舉报報蔽蔽译譯笔筆记記应應炉爐经經验驗称稱荣榮誉譽单單双雙钢鋼缆纜陨隕观觀测測银銀阳陽须須随隨夺奪护護盾盾续續时時长長剩剩余餘条條习習张張览覽爱愛乐樂亲親时時宝寶体體龙龍气氣够夠龄齡难難实實现現运運动動势勢杂雜赛賽师師总總结結圆圓还還边邊远遠连連过過时時换換镜鏡仅僅扩擴荐薦东東长長万萬门門闪閃强強调調显顯尝嘗压壓块塊开開图圖库庫废廢资資卖賣买買发發红紅线線';
+function toTW(s){let o='';for(const c of s){const i=TW_MAP.indexOf(c);o+=(i>=0&&i%2===0)?TW_MAP[i+1]:c}return o}
+const D={
+appName:['Hái Sao Vũ Trụ','Cosmic Star Grabber','宇宙摘星','우주 별 따기','コスミック・スターグラバー'],
+play:['Vào chơi','Play','进入','입장','入室'],
+roomN:['Phòng Thường','Normal Room','普通房','일반방','通常ルーム'],
+roomV:['Phòng VIP Cấp Cao','High-Tier VIP Room','高级VIP房','하이티어 VIP방','ハイティアVIPルーム'],
+roomF:['Phòng Gia Đình & Bạn Bè','Family & Friends Room','家人好友房','가족·친구방','家族&友達ルーム'],
+roomFV:['Phòng Liên Minh VIP','Alliance VIP Room','联盟VIP房','얼라이언스 VIP방','アライアンスVIPルーム'],
+descN:['Tự ghép phòng 15–25 người. Thiên thể Cấp 1–3.','Auto-match 15–25 players. Celestials Lv 1–3.','自动匹配15–25人。天体1–3级。','15–25명 자동 매칭. 천체 1–3레벨.','15–25人で自動マッチ。天体Lv1–3。'],
+descV:['Thiên thể khổng lồ Cấp 4–7. Cần Vé VIP hoặc Gói VIP.','Giant celestials Lv 4–7. VIP Ticket or VIP pack required.','巨型天体4–7级。需要VIP票或VIP礼包。','거대 천체 4–7레벨. VIP 티켓 또는 VIP 팩 필요.','巨大天体Lv4–7。VIPチケットかVIPパックが必要。'],
+descF:['Tối đa 6–8 người, mã phòng 6 số, chat riêng. Tốn 50.000 xu (60 phút / 30 lượt).','Up to 6–8 players, 6-digit code, private chat. Costs 50,000 xu (60 min / 30 casts).','最多6–8人,6位房号,私聊。花费50,000币(60分钟/30次)。','최대 6–8명, 6자리 코드, 비공개 채팅. 50,000 xu(60분/30회).','最大6–8人、6桁コード、専用チャット。50,000xu(60分/30回)。'],
+create:['Tạo phòng (50.000 xu)','Create (50,000 xu)','创建房间(50,000币)','방 만들기 (50,000 xu)','作成(50,000xu)'],
+join:['Vào bằng mã','Join by code','输入房号加入','코드로 입장','コードで参加'],
+code6:['Mã 6 số','6-digit code','6位房号','6자리 코드','6桁コード'],
+enter:['Vào','Enter','进入','입장','入る'],
+shop:['Cửa Hàng','Shop','商店','상점','ショップ'],
+topup:['Nạp Nhanh','Top-up','快充','빠른 충전','クイックチャージ'],
+cast:['THẢ CÂU','CAST','抛钩','던지기','投下'],
+buyLine:['MUA DÂY','BUY LINE','买线','줄 구매','糸を買う'],
+buyHook:['MUA LƯỠI','BUY HOOK','买钩','바늘 구매','針を買う'],
+xu:['xu','xu','币','xu','xu'],
+dia:['Kim Cương','Diamonds','钻石','다이아','ダイヤ'],
+tabRod:['Cần câu','Rods','鱼竿','낚싯대','ロッド'],tabHook:['Lưỡi câu','Hooks','鱼钩','바늘','ハリ'],tabLine:['Dây cước','Lines','鱼线','낚싯줄','ライン'],tabWinch:['Máy kéo','Winches','绞盘','윈치','ウインチ'],tabSpecial:['Đặc biệt / VIP','Special / VIP','特殊/VIP','특별/VIP','特別/VIP'],
+level:['Cấp','Lv','级','레벨','Lv'],
+buy:['Mua','Buy','购买','구매','購入'],rebuy:['Thay mới','Replace','更换','교체','交換'],swap:['Đổi','Swap','切换','교체','切替'],
+owned:['Đã có','Owned','已拥有','보유','所持'],using:['Đang dùng','In use','使用中','사용 중','使用中'],free:['Miễn phí','Free','免费','무료','無料'],
+durab:['Độ bền {0}/{1}','Durability {0}/{1}','耐久 {0}/{1}','내구도 {0}/{1}','耐久 {0}/{1}'],
+rodDesc:['Mua 1 lần vĩnh viễn. Mở khóa tầm nhắm tới thiên thể Cấp {0}.','One-time purchase. Unlocks aiming at Lv {0} celestials.','一次购买永久使用。解锁{0}级天体。','1회 구매 영구. {0}레벨 천체 조준 해제.','1回購入で永久。Lv{0}天体を狙える。'],
+hookDesc:['Tiêu hao, mua khi hỏng. Bám chắc, giảm tuột.','Consumable. Holds firmly, fewer slips.','消耗品,损坏时购买。抓得更牢。','소모품. 단단히 고정.','消耗品。しっかり掴む。'],
+lineDesc:['Tiêu hao, mua khi đứt. Chịu tải, chống đứt khi va đá.','Consumable. Higher load, resists rock hits.','消耗品,断线时购买。承重更高。','소모품. 하중 증가, 운석 충격 방지.','消耗品。耐荷重アップ。'],
+winchDesc:['Mua 1 lần. Tốc độ thu +{0}%, may mắn +{1}%.','One-time. Reel speed +{0}%, luck +{1}%.','一次购买。收线速度+{0}%,幸运+{1}%。','1회 구매. 감기 속도 +{0}%, 행운 +{1}%.','1回購入。巻取速度+{0}%、幸運+{1}%。'],
+winch0:['Tời cơ bản (mặc định)','Basic winch (default)','基础绞盘(默认)','기본 윈치(기본)','基本ウインチ(初期)'],
+winchGen:['Đời {0}','Gen {0}','第{0}代','{0}세대','第{0}世代'],
+needFirst:['Cần mua Cần Cấp trước','Buy a rod first','请先购买鱼竿','먼저 낚싯대를 구매하세요','先にロッドを購入'],
+noXu:['Không đủ xu','Not enough xu','币不足','xu 부족','xuが足りません'],
+noDia:['Không đủ Kim Cương','Not enough diamonds','钻石不足','다이아 부족','ダイヤが足りません'],
+bought:['Đã mua {0}','Bought {0}','已购买 {0}','{0} 구매 완료','{0}を購入'],
+reqGear:['Yêu cầu trang bị Cấp {0} trở lên','Requires gear Lv {0} or higher','需要{0}级以上装备','장비 {0}레벨 이상 필요','装備Lv{0}以上が必要'],
+succ:['Thành công {0}%','Success {0}%','成功率 {0}%','성공 {0}%','成功率 {0}%'],
+rockLbl:['Đá thiên thạch – nguy cơ đứt dây','Meteor rock – risk of snapping','陨石 – 有断线风险','운석 – 줄 끊김 위험','隕石 – 糸が切れる恐れ'],
+enh:['Cường hóa lực kéo','Pull power-up','强化拉力','당김 강화','牽引強化'],
+enhCost:['{0} xu','{0} xu','{0}币','{0} xu','{0}xu'],
+seat:['Ghế','Seat','座位','좌석','席'],notebookS:['Sổ tay','Notes','图鉴','도감','図鑑'],reactorS:['Lò','Reactor','熔炉','반응로','炉'],chatS:['Chat','Chat','聊天','채팅','チャット'],
+seatGold:['Ghế Vàng','Gold Seat','金座','골드석','ゴールド席'],seatSilver:['Ghế Bạc','Silver Seat','银座','실버석','シルバー席'],seatEdge:['Vùng Rìa','Edge','边缘','가장자리','端'],
+seatAngle:['góc quét {0}°','sweep {0}°','扫描角{0}°','각도 {0}°','範囲{0}°'],
+seatFight:['Tranh Vị Trí','Claim Seat','抢位','자리 쟁탈','席を奪う'],
+pickTitle:['Chọn vị trí – tự xếp ngẫu nhiên sau {0}s','Pick a seat – random in {0}s','选择位置 – {0}秒后随机','자리 선택 – {0}초 후 무작위','席を選択 – {0}秒でランダム'],
+pickGold:['Ghế Vàng 35.000 xu / 15 phút (3 ghế giữa, 180°)','Gold 35,000 xu / 15 min (3 center, 180°)','金座 35,000币/15分钟(中间3个,180°)','골드 35,000 xu/15분 (중앙 3석, 180°)','ゴールド35,000xu/15分(中央3席、180°)'],
+pickSilver:['Ghế Bạc 15.000 xu / 15 phút (140°)','Silver 15,000 xu / 15 min (140°)','银座 15,000币/15分钟(140°)','실버 15,000 xu/15분 (140°)','シルバー15,000xu/15分(140°)'],
+pickRandom:['Xếp ngẫu nhiên (miễn phí)','Random seat (free)','随机分配(免费)','무작위 배정 (무료)','ランダム(無料)'],
+youSeat:['Bạn ngồi {0}','You sit at {0}','你坐在{0}','당신의 자리: {0}','あなたの席: {0}'],
+seatPrice:['Giá cướp: {0} xu','Take price: {0} xu','抢位价:{0}币','쟁탈가: {0} xu','奪取価格: {0}xu'],
+seatHolder:['Đang giữ: {0}','Held by: {0}','当前: {0}','보유: {0}','現在: {0}'],
+seatTaken:['Bạn đã chiếm {0}!','You took {0}!','你抢到了{0}!','{0} 획득!','{0}を獲得!'],
+seatLost:['{0} đã cướp ghế của bạn!','{0} stole your seat!','{0}抢了你的座位!','{0}님이 자리를 빼앗았어요!','{0}に席を奪われた!'],
+seatRefund:['Hoàn 50%: +{0} xu','50% refund: +{0} xu','退还50%:+{0}币','50% 환급: +{0} xu','50%返金: +{0}xu'],
+stealWarn:['⚠ {0} đang cướp Ghế Vàng của bạn!','⚠ {0} is stealing your Gold Seat!','⚠ {0}正在抢你的金座!','⚠ {0}님이 골드석을 뺏는 중!','⚠ {0}があなたの金席を奪おうとしている!'],
+shieldBtn:['Bật Khiên 20💎','Shield 20💎','开盾 20💎','방패 20💎','シールド20💎'],
+shieldOn:['Khiên Chống Đẩy Ghế đã chặn {0}!','Anti-steal Shield blocked {0}!','护盾挡住了{0}!','방패가 {0}님을 막았어요!','シールドが{0}を防いだ!'],
+shieldPrompt:['Mua Khiên Bảo Vệ để giữ ghế (20 💎 / 15 phút) hoặc nâng VIP để được ưu tiên.','Buy a Shield to keep your seat (20 💎 / 15 min) or go VIP for priority.','购买护盾守住座位(20💎/15分钟)或升级VIP。','방패(20💎/15분)로 자리를 지키거나 VIP로 업그레이드.','シールド(20💎/15分)で席を守るかVIPに。'],
+seatTimeUp:['Hết 15 phút thuê ghế, bạn về vùng rìa.','Seat rental over, moved to edge.','租座时间结束,已移到边缘。','좌석 시간이 끝나 가장자리로 이동.','席の時間切れ、端へ移動。'],
+needGoldXu:['Cần 35.000 xu cho Ghế Vàng. Nạp gói xu nhỏ để vào ghế ngay!','35,000 xu needed for a Gold Seat. Grab a small xu pack!','金座需要35,000币。购买小额币包!','골드석은 35,000 xu 필요. 소형 xu 팩을 받으세요!','金席には35,000xuが必要。小額パックを!'],
+needFamXu:['Cần 50.000 xu để tạo Phòng Gia Đình. Nạp gói xu nhỏ để vào ngay!','50,000 xu needed for a Family Room. Grab a small xu pack!','创建家人房需要50,000币。购买小额币包!','가족방은 50,000 xu 필요. 소형 xu 팩을 받으세요!','家族ルームには50,000xuが必要。小額パックを!'],
+needVipRoom:['Phòng VIP cần Vé VIP hoặc Gói VIP.','VIP room needs a VIP Ticket or VIP pack.','VIP房需要VIP票或VIP礼包。','VIP방은 VIP 티켓 또는 VIP 팩 필요.','VIPルームにはチケットかVIPパックが必要。'],
+useTicket:['Dùng 1 Vé VIP (1 giờ / 20 lượt)','Use 1 VIP Ticket (1 h / 20 casts)','使用1张VIP票(1小时/20次)','VIP 티켓 사용 (1시간/20회)','VIPチケット使用(1時間/20回)'],
+buyTicket:['Mua Vé: 50.000 xu / 50💎','Buy ticket: 50,000 xu / 50💎','购票:50,000币/50💎','티켓 구매: 50,000 xu/50💎','購入: 50,000xu/50💎'],
+tickets:['Vé VIP: {0}','VIP tickets: {0}','VIP票: {0}','VIP 티켓: {0}','VIPチケット: {0}'],
+players:['{0}/{1} người','{0}/{1} players','{0}/{1}人','{0}/{1}명','{0}/{1}人'],
+remain:['Còn {0}','Left {0}','剩余 {0}','남음 {0}','残り {0}'],casts:['{0} lượt','{0} casts','{0}次','{0}회','{0}回'],
+tiersRange:['Cấp {0}–{1}','Lv {0}–{1}','{0}–{1}级','{0}–{1}레벨','Lv{0}–{1}'],
+sessEnd:['Hết thời gian phòng.','Room time is over.','房间时间结束。','방 시간이 끝났어요.','ルーム時間終了。'],
+famNear:['Phòng sắp hết 60 phút! Gia hạn bằng Gói VIP / Kim Cương?','Room almost at 60 min! Extend with VIP / diamonds?','房间即将满60分钟!用VIP/钻石续期?','방이 곧 60분! VIP/다이아로 연장?','もうすぐ60分!VIP/ダイヤで延長?'],
+extend:['Gia hạn +60 phút (50💎)','Extend +60 min (50💎)','续期+60分钟(50💎)','+60분 연장 (50💎)','+60分延長(50💎)'],
+leave:['Rời phòng','Leave','离开','나가기','退室'],
+roomCode:['Mã phòng: {0}','Room code: {0}','房号:{0}','방 코드: {0}','ルームコード: {0}'],
+invite:['Mời bạn bè','Invite friends','邀请好友','친구 초대','友達を招待'],
+inviteText:['Vào phòng hái sao của mình, mã {0}','Join my star room, code {0}','来我的摘星房间,房号{0}','내 별 따기 방에 들어와요, 코드 {0}','私のスター部屋に来て、コード{0}'],
+copied:['Đã sao chép link mời','Invite link copied','已复制邀请链接','초대 링크 복사됨','招待リンクをコピー'],
+badCode:['Mã phải đủ 6 số','Code must be 6 digits','房号必须是6位数字','코드는 6자리여야 합니다','6桁で入力'],
+joined:['Đã vào phòng bạn bè (mã {0})','Joined friends room ({0})','已加入好友房({0})','친구방 입장 ({0})','友達ルームに参加({0})'],
+khao:['🧧 Khao Cả Phòng','🧧 Treat the Room','🧧 请全房','🧧 방 전체 쏘기','🧧 全員に振る舞う'],
+khaoTitle:['Lì Xì Vũ Trụ – Khao Cả Phòng','Cosmic Lucky Envelope – Treat the Room','宇宙红包 – 请全房','우주 세뱃돈 – 방 전체','宇宙お年玉 – 全員に'],
+khaoDesc:['Tặng +15% tỷ lệ kéo thành công và mưa xu cho TẤT CẢ người trong phòng 5 phút. (mua giả lập)','Gives ALL players +15% success and a coin rain for 5 min. (simulated purchase)','5分钟内全房玩家成功率+15%并降下币雨。(模拟购买)','5분간 모든 플레이어 성공률 +15%, 코인 비. (모의 구매)','5分間、全員の成功率+15%とコイン雨。(疑似購入)'],
+khaoAnn:['🧧 {0} khao cả phòng! +15% tỷ lệ cho mọi người, mưa xu!','🧧 {0} treats the room! +15% for everyone, coin rain!','🧧 {0}请全房!所有人+15%,币雨!','🧧 {0}님이 방 전체에 쐈어요! +15%, 코인 비!','🧧 {0}が全員に!+15%、コイン雨!'],
+khaoBuff:['Lì xì +15%','Envelope +15%','红包+15%','세뱃돈 +15%','お年玉+15%'],
+upVip:['⬆ Nâng Phòng Liên Minh VIP (Cấp 4–7)','⬆ Upgrade to Alliance VIP (Lv 4–7)','⬆ 升级联盟VIP(4–7级)','⬆ 얼라이언스 VIP 업그레이드 (4–7)','⬆ アライアンスVIPへ(Lv4–7)'],
+upVipDesc:['Muốn săn thiên thể Cấp 4–7 và nhiều Rương Kho Báu? Nâng phòng bằng 100💎 hoặc Gói VIP.','Want Lv 4–7 celestials and more treasure chests? Upgrade the room with 100💎 or a VIP pack.','想猎取4–7级天体和更多宝箱?用100💎或VIP礼包升级房间。','4–7레벨 천체와 보물상자를 원하나요? 100💎 또는 VIP 팩으로 업그레이드.','Lv4–7天体と宝箱が欲しい?100💎かVIPパックでアップグレード。'],
+upDone:['Phòng đã thành Liên Minh VIP!','Room is now Alliance VIP!','房间已升级为联盟VIP!','방이 얼라이언스 VIP가 되었어요!','アライアンスVIPになった!'],
+teamPack:['Gói Trợ Lực Nhóm','Team Boost Pack','团队助力包','팀 부스트 팩','チームブーストパック'],
+teamPackDesc:['Cần Cấp 3 + Dây PE 4 Lõi – theo kịp bạn bè!','Rod Lv3 + 4-core PE line – keep up with friends!','3级鱼竿+PE四芯线 – 跟上朋友!','3레벨 낚싯대 + PE 4코어 줄 – 친구를 따라잡아요!','Lv3ロッド+PE4芯ライン – 友達に追いつこう!'],
+demoLbl:['DEMO','DEMO','演示','데모','デモ'],
+demoBuy:['Mua giả lập – không trừ tiền thật','Simulated purchase – no real money','模拟购买 – 不扣真钱','모의 구매 – 실제 결제 없음','疑似購入 – 実際の課金なし'],
+confirm:['Xác nhận','Confirm','确认','확인','確認'],cancel:['Hủy','Cancel','取消','취소','キャンセル'],close:['Đóng','Close','关闭','닫기','閉じる'],ok:['OK','OK','好','확인','OK'],
+guideBtn:['Cách chơi','How to play','玩法','플레이 방법','遊び方'],settings:['Cài đặt','Settings','设置','설정','設定'],
+notebook:['Sổ Tay Thiên Văn','Astronomy Notebook','天文图鉴','천문 도감','天文ノート'],reactor:['Lò Phản Ứng Vũ Trụ','Cosmic Reactor','宇宙反应炉','우주 반응로','宇宙リアクター'],
+chatTitle:['Chat Tổng','Global Chat','全局聊天','전체 채팅','全体チャット'],
+send:['Gửi','Send','发送','보내기','送信'],typeMsg:['Nhập tin nhắn…','Type a message…','输入消息…','메시지 입력…','メッセージ…'],
+autoTr:['🌐 Dịch tự động: {0}','🌐 Auto-translate: {0}','🌐 自动翻译:{0}','🌐 자동 번역: {0}','🌐 自動翻訳: {0}'],on:['BẬT','ON','开','켜짐','ON'],off:['TẮT','OFF','关','꺼짐','OFF'],
+fAll:['Mọi ngôn ngữ','All languages','所有语言','모든 언어','全言語'],fMine:['Ngôn ngữ của tôi','My language','我的语言','내 언어','自分の言語'],
+translated:['đã dịch','translated','已翻译','번역됨','翻訳済み'],
+report:['Báo cáo','Report','举报','신고','通報'],block:['Chặn','Block','屏蔽','차단','ブロック'],gift:['Tặng quà','Gift','赠送','선물','ギフト'],
+reportWhy:['Lý do báo cáo','Reason','举报原因','신고 사유','通報理由'],
+rSpam:['Spam / quảng cáo','Spam / ads','垃圾信息/广告','스팸/광고','スパム/広告'],rAbuse:['Xúc phạm / quấy rối','Abuse / harassment','辱骂/骚扰','욕설/괴롭힘','暴言/嫌がらせ'],rCheat:['Gian lận','Cheating','作弊','부정행위','不正'],
+reported:['Đã gửi báo cáo về {0} (demo)','Report sent about {0} (demo)','已举报{0}(演示)','{0} 신고 접수 (데모)','{0}を通報しました(デモ)'],
+blocked:['Đã chặn {0}','Blocked {0}','已屏蔽{0}','{0} 차단됨','{0}をブロック'],
+unblockAll:['Bỏ chặn tất cả','Unblock all','取消全部屏蔽','모두 차단 해제','全ブロック解除'],
+giftTitle:['Tặng quà cho {0}','Gift to {0}','赠送给{0}','{0}에게 선물','{0}にギフト'],
+giftRule:['Chỉ tặng được Lưỡi câu / Dây cước Cấp 1–3. Cần Rank 2+. Phí vận chuyển vũ trụ 15%. Hôm nay: đã tặng {0}/{1}. Không thể chuyển xu trực tiếp.','Only Hooks / Lines Lv 1–3 can be gifted. Needs Rank 2+. 15% cosmic fee. Today: sent {0}/{1}. Direct xu transfers are not allowed.','只能赠送1–3级鱼钩/鱼线。需要2阶以上。收取15%宇宙运费。今日已送{0}/{1}。禁止直接转币。','레벨 1–3 바늘/줄만 선물 가능. 랭크 2+ 필요. 15% 우주 수수료. 오늘 {0}/{1}회. xu 직접 이체 불가.','Lv1–3のハリ/ラインのみ。ランク2以上。15%手数料。本日{0}/{1}。xu直接送金は不可。'],
+giftLocked:['Cần/Tời/Cấp 4–7 bị khóa tặng','Rods, winches and Lv 4–7 gear are locked','鱼竿、绞盘和4–7级装备不可赠送','낚싯대·윈치·4–7레벨 장비는 선물 불가','ロッド・ウインチ・Lv4–7は不可'],
+giftRank:['Cần Rank 2 trở lên để tặng/nhận quà','Rank 2+ required to send/receive gifts','需要2阶以上才能收发礼物','선물을 주고받으려면 랭크 2 필요','ギフトにはランク2以上が必要'],
+giftLimit:['Hết lượt tặng hôm nay. Nâng VIP để tăng lên 2–5 lượt/ngày.','No gifts left today. VIP raises it to 2–5/day.','今日赠送次数已用完。VIP可提升到每天2–5次。','오늘 선물 횟수 소진. VIP는 하루 2–5회.','本日の上限。VIPで1日2–5回に。'],
+giftSent:['Đã tặng {0} cho {1} (phí {2} xu)','Sent {0} to {1} (fee {2} xu)','已向{1}赠送{0}(运费{2}币)','{1}에게 {0} 선물 (수수료 {2} xu)','{1}へ{0}を送った(手数料{2}xu)'],
+giftRecvLimit:['{0} đã nhận đủ quà hôm nay','{0} reached today\'s receive limit','{0}今日接收已达上限','{0}님은 오늘 수신 한도 도달','{0}は本日の受取上限'],
+giftThanks:['Cảm ơn bạn nhé!','Thank you!','谢谢你!','감사합니다!','ありがとう!'],
+fee:['Phí','Fee','运费','수수료','手数料'],
+hook:['Lưỡi','Hook','钩','바늘','ハリ'],line:['Dây','Line','线','줄','ライン'],rod:['Cần','Rod','竿','대','竿'],
+snapLine:['Đứt dây!','Line snapped!','断线了!','줄이 끊어졌어요!','糸が切れた!'],snapHook:['Gãy lưỡi!','Hook broke!','钩断了!','바늘이 부러졌어요!','針が折れた!'],
+kitSaved:['Bộ Sửa Chữa Nhanh đã cứu dây!','Quick Repair Kit saved your line!','快速修理包救了你的线!','수리 키트가 줄을 구했어요!','修理キットで助かった!'],
+rockHit:['Va đá, dây còn nguyên','Hit a rock, line OK','撞到陨石,线完好','운석에 부딪혔지만 괜찮아요','岩に当たったが無事'],
+slipped:['Trượt! Thiên thể tuột khỏi lưỡi','Slipped! The celestial got away','滑脱了!天体逃走了','놓쳤어요! 천체가 빠져나갔어요','逃げられた!'],
+reviveAd:['▶ Xem QC cứu dây (DEMO)','▶ Revive ad (DEMO)','▶ 看广告救线(演示)','▶ 광고로 복구 (데모)','▶ 広告で復活(デモ)'],
+adTitle:['Quảng cáo giả lập (DEMO)','Simulated ad (DEMO)','模拟广告(演示)','모의 광고 (데모)','疑似広告(デモ)'],adWait:['Còn {0}s…','{0}s left…','还剩{0}秒…','{0}초 남음…','あと{0}秒…'],
+adSkip:['Nhận thưởng','Claim reward','领取奖励','보상 받기','報酬を受け取る'],
+revived:['Đã cứu dây cước!','Line restored!','线已恢复!','줄 복구!','ラインを復元!'],
+reward:['+{0} xu','+{0} xu','+{0}币','+{0} xu','+{0}xu'],
+bigWin:['{0} vừa kéo thành công {1}{2}!','{0} just pulled {1}{2}!','{0}成功拉起{1}{2}!','{0}님이 {1}{2} 성공!','{0}が{1}{2}を獲得!'],
+you:['Bạn','You','你','나','あなた'],
+catchTier:['Cấp {0} · {1}','Lv {0} · {1}','{0}级·{1}','{0}레벨·{1}','Lv{0}·{1}'],
+cel:[['Trái Đất','Mặt Trăng','Hệ Mặt Trời','Ngân Hà','Nhóm Thiên Hà Địa Phương','Laniakea','Vũ Trụ Quan Sát Được'],['Earth','Moon','Solar System','Milky Way','Local Group','Laniakea','Observable Universe'],['地球','月球','太阳系','银河系','本星系群','拉尼亚凯亚','可观测宇宙'],['지구','달','태양계','은하수','국부 은하군','라니아케아','관측 가능한 우주'],['地球','月','太陽系','天の川銀河','局部銀河群','ラニアケア','観測可能な宇宙']],
+rankName:[['Tân Binh Vũ Trụ','Thợ Hái Sao','Thợ Săn Sao','Hoa Tiêu','Thuyền Trưởng','Đại Thiên Văn','Chúa Tể Laniakea'],['Space Rookie','Star Picker','Star Hunter','Navigator','Captain','Grand Astronomer','Lord of Laniakea'],['宇宙新兵','摘星手','猎星者','领航员','船长','大天文学家','拉尼亚凯亚之主'],['우주 신병','별 따는 이','별 사냥꾼','항해사','선장','대천문학자','라니아케아의 군주'],['宇宙の新兵','星つみ','星ハンター','航海士','船長','大天文学者','ラニアケアの王']],
+rankLbl:['Rank {0}','Rank {0}','阶{0}','랭크 {0}','ランク{0}'],
+xuShort:['Thiếu xu','Need xu','缺币','xu 부족','xu不足'],
+nbTitle:['Mốc 5 / 15 / 30 / 60 thu hoạch: mỗi mốc +1% tỷ lệ kéo và +1 độ bền dây/lưỡi (cộng dồn vĩnh viễn).','Milestones 5 / 15 / 30 / 60 catches: each gives +1% success and +1 line/hook durability (permanent).','收获5/15/30/60次为里程碑:每个+1%成功率和+1耐久(永久)。','5/15/30/60회 달성: 각 +1% 성공률, +1 내구도 (영구).','5/15/30/60回ごとに成功率+1%、耐久+1(永続)。'],
+nbBonus:['Tổng: +{0}% tỷ lệ, +{1} độ bền','Total: +{0}% success, +{1} durability','合计:+{0}%成功率,+{1}耐久','합계: +{0}% 성공률, +{1} 내구도','合計: +{0}%成功率、+{1}耐久'],
+nbCount:['Đã thu: {0} · mốc kế: {1}','Caught: {0} · next: {1}','已收:{0} · 下一档:{1}','획득: {0} · 다음: {1}','獲得: {0} · 次: {1}'],
+nbMax:['Tối đa','Max','已满','최대','最大'],
+reacDesc:['Nạp Lõi Thiên Thể vào lò (3 lõi) để nhận buff tạm thời. Lõi rơi khi kéo thành công.','Burn 3 Celestial Cores for a temporary buff. Cores drop on successful pulls.','投入3个天体核心获得临时增益。成功拉取会掉落核心。','천체 코어 3개로 임시 버프. 성공 시 코어 획득.','コア3個で一時バフ。成功時にドロップ。'],
+coresHave:['Lõi: {0}','Cores: {0}','核心:{0}','코어: {0}','コア: {0}'],
+buffPull:['⚡ Lực Kéo +8% tỷ lệ','⚡ Pull +8% success','⚡ 拉力 成功率+8%','⚡ 당김 성공률 +8%','⚡ 牽引 成功率+8%'],
+buffSpeed:['🌀 Tốc Độ thu dây +30%','🌀 Reel speed +30%','🌀 收线速度+30%','🌀 감기 속도 +30%','🌀 巻取速度+30%'],
+buffLuck:['💰 Tài Lộc xu +25%','💰 Fortune xu +25%','💰 财运 币+25%','💰 재물 xu +25%','💰 財運 xu+25%'],
+burn:['Nạp lò (3 lõi Cấp {0})','Burn (3 Lv{0} cores)','投入(3个{0}级核心)','투입 (Lv{0} 코어 3개)','投入(Lv{0}コア3個)'],
+sell:['Bán 1 lõi → {0}💎','Sell 1 core → {0}💎','出售1核心→{0}💎','코어 1개 판매 → {0}💎','1個売却→{0}💎'],
+buffActive:['Buff đang chạy: {0} ({1})','Active buff: {0} ({1})','当前增益:{0}({1})','활성 버프: {0} ({1})','発動中: {0}({1})'],
+noCores:['Chưa đủ lõi','Not enough cores','核心不足','코어 부족','コア不足'],
+market:['Chợ Giao Dịch (bán lõi hiếm cho người chơi VIP)','Market (sell rare cores to VIP players)','交易市场(向VIP玩家出售稀有核心)','거래소 (희귀 코어를 VIP에게 판매)','マーケット(VIPへコア売却)'],
+tabPS:['Cường hóa','Buffs','增益','버프','バフ'],
+charm:['Bùa May Mắn (+20% xác suất)','Lucky Charm (+20% chance)','幸运符(+20%概率)','행운 부적 (+20%)','幸運のお守り(+20%)'],
+charmD:['Dùng cho 10 lượt thả. Có: {0}','Lasts 10 casts. Owned: {0}','持续10次抛钩。拥有:{0}','10회 지속. 보유: {0}','10回有効。所持: {0}'],
+kit:['Bộ Sửa Chữa Nhanh','Quick Repair Kit','快速修理包','빠른 수리 키트','クイック修理キット'],
+kitD:['Bảo hiểm: tự cứu 1 lần đứt dây/gãy lưỡi (không cứu lỗi thiếu cấp). Có: {0}','Insurance: auto-saves 1 snap/break (not under-level mistakes). Owned: {0}','保险:自动挽救1次断线/断钩(不含等级不足)。拥有:{0}','보험: 끊김 1회 자동 복구 (레벨 부족 제외). 보유: {0}','保険:断裂を1回自動回避(レベル不足は対象外)。所持: {0}'],
+vipTicket:['Vé Vào Phòng VIP (1 giờ / 20 lượt)','VIP Room Ticket (1 h / 20 casts)','VIP房入场票(1小时/20次)','VIP방 티켓 (1시간/20회)','VIPルームチケット(1時間/20回)'],
+shield:['Khiên Chống Đẩy Ghế (15 phút)','Anti-Steal Seat Shield (15 min)','防抢座护盾(15分钟)','자리 보호 방패 (15분)','席ガード(15分)'],
+shieldD:['Chặn người khác cướp Ghế Vàng/Bạc của bạn.','Blocks others from stealing your Gold/Silver seat.','阻止他人抢你的金/银座。','다른 사람이 골드/실버석을 뺏지 못하게 합니다.','金/銀席の奪取を防ぐ。'],
+roomCard:['Thẻ Mở Phòng VIP (24 giờ không giới hạn)','Room Card (24 h unlimited)','开房卡(24小时不限)','방 개설 카드 (24시간 무제한)','ルームカード(24時間無制限)'],
+roomCardD:['Mở Phòng Gia Đình không tốn xu, không giới hạn thời gian trong ngày.','Open family rooms for free, unlimited time today.','免费开家人房,当天不限时。','가족방 무료 개설, 오늘 무제한.','家族ルームが無料・時間無制限。'],
+starter:['Gói VIP Khởi Đầu','Starter VIP Pack','VIP起步礼包','스타터 VIP 팩','スターターVIPパック'],
+starterD:['Cần Cấp 3 + 1.000💎 + mở khóa Phòng VIP Cấp 4–7.','Rod Lv3 + 1,000💎 + unlock VIP rooms Lv 4–7.','3级鱼竿+1,000💎+解锁VIP房4–7级。','3레벨 낚싯대 + 1,000💎 + VIP방 해제.','Lv3ロッド+1,000💎+VIPルーム解放。'],
+noAds:['Gói Xóa Quảng Cáo','No-Ads Pack','去广告包','광고 제거 팩','広告削除パック'],
+noAdsD:['Nhận thẳng quà của 8 lượt quảng cáo mỗi ngày, không cần xem.','Get all 8 daily ad rewards without watching.','每天直接获得8次广告奖励,无需观看。','매일 광고 8회 보상을 시청 없이 수령.','毎日8回分の広告報酬を視聴なしで。'],
+bpass:['Vé Mùa – Battle Pass Vũ Trụ','Season Pass – Cosmic Battle Pass','赛季通行证','시즌 패스','シーズンパス'],
+bpassD:['Theo tháng: dây cước phát sáng + danh hiệu độc quyền.','Monthly: glowing line effect + exclusive title.','月卡:发光鱼线+专属称号。','월간: 빛나는 줄 효과 + 전용 칭호.','月額:光るライン+限定称号。'],
+bpTitle:['Sứ Giả Ngân Hà','Galaxy Envoy','银河使者','은하 사절','銀河の使者'],
+adPts:['Quảng cáo tích điểm (DEMO): {0}/8 hôm nay · điểm {1}/3','Ad points (DEMO): {0}/8 today · points {1}/3','广告积分(演示):今日{0}/8·积分{1}/3','광고 포인트(데모): 오늘 {0}/8 · {1}/3점','広告ポイント(デモ):本日{0}/8·{1}/3点'],
+watchAd:['▶ Xem QC +1 điểm','▶ Watch +1 pt','▶ 看广告+1分','▶ 광고 +1점','▶ 視聴+1点'],
+redeemHook:['3 điểm → Lưỡi Cấp 1','3 pts → Hook Lv1','3分→1级钩','3점 → 바늘 Lv1','3点→ハリLv1'],redeemLine:['3 điểm → Dây Cấp 1','3 pts → Line Lv1','3分→1级线','3점 → 줄 Lv1','3点→ラインLv1'],
+adLimit:['Hết 8 lượt QC hôm nay','8 ads limit reached today','今日广告已达8次','오늘 광고 8회 소진','本日8回に到達'],
+noAdsAuto:['Gói Xóa QC: đã nhận thẳng +1 điểm','No-Ads: +1 point granted','去广告包:直接+1分','광고 제거: +1점 지급','広告削除:+1点付与'],
+claimDaily:['Nhận 8 lượt QC hôm nay (Gói No Ads)','Claim today\'s 8 ad rewards (No-Ads)','领取今日8次广告奖励(去广告)','오늘 광고 8회 보상 받기','本日8回分を受取'],
+share:['Chia sẻ game (+3.000 xu) {0}/3','Share game (+3,000 xu) {0}/3','分享游戏(+3,000币){0}/3','게임 공유 (+3,000 xu) {0}/3','ゲーム共有(+3,000xu){0}/3'],
+shared:['Cảm ơn đã chia sẻ! +3.000 xu','Thanks for sharing! +3,000 xu','感谢分享!+3,000币','공유 감사! +3,000 xu','共有ありがとう!+3,000xu'],
+refCode:['Nhập mã giới thiệu (thử: MOIBAN) → Cần Nguyệt Quang Cấp 3','Referral code (try MOIBAN) → Lv3 Moonlight Rod','输入邀请码(试:MOIBAN)→3级月光竿','추천 코드 (MOIBAN) → 3레벨 낚싯대','紹介コード(MOIBAN)→Lv3ロッド'],
+refOk:['Nhận Cần Nguyệt Quang Cấp 3!','Got Lv3 Moonlight Rod!','获得3级月光竿!','3레벨 낚싯대 획득!','Lv3ロッド獲得!'],refBad:['Mã không đúng hoặc đã dùng','Invalid or used code','无效或已使用','잘못되었거나 사용된 코드','無効/使用済み'],
+packXuS:['Gói Xu Nhỏ','Small Xu Pack','小额币包','소형 xu 팩','小xuパック'],packXuM:['Gói Xu Vừa','Medium Xu Pack','中额币包','중형 xu 팩','中xuパック'],packDia:['Gói Kim Cương','Diamond Pack','钻石包','다이아 팩','ダイヤパック'],
+packLuck:['Lì Xì Vũ Trụ (Khao Cả Phòng)','Cosmic Lucky Envelope','宇宙红包(请全房)','우주 세뱃돈','宇宙お年玉'],
+iapDone:['Đã nhận: {0} (giả lập)','Received: {0} (simulated)','已获得:{0}(模拟)','수령: {0} (모의)','獲得: {0}(疑似)'],
+owns:['Đã sở hữu','Owned','已拥有','보유 중','所持済み'],
+settingsSound:['Âm thanh','Sound','声音','소리','サウンド'],reset:['Xóa dữ liệu & chơi lại','Reset save','清除存档重玩','저장 삭제 후 재시작','データ削除'],resetAsk:['Xóa toàn bộ tiến trình?','Delete all progress?','删除全部进度?','모든 진행 상황을 삭제할까요?','全データを削除?'],
+guideTitle:['Cách chơi','How to play','玩法','플레이 방법','遊び方'],
+guide1:['🎯 Trang bị: Cần câu → Lưỡi ba tiêu Titan → Dây dù PE / Cáp thép. Cả 3 phải cao hơn thiên thể ít nhất 1 bậc.','🎯 Gear route: Rod → Titan triple hook → PE/steel line. All 3 must be at least 1 level above the target.','🎯 装备路线:鱼竿→钛合金三钩→PE线/钢缆。三件都必须比天体高至少1级。','🎯 장비: 낚싯대 → 티타늄 삼중 바늘 → PE/강철 줄. 3개 모두 대상보다 1레벨 이상 높아야 함.','🎯 装備: ロッド→チタン三本針→PE/ワイヤー。3つとも対象より1レベル以上高く。'],
+guide2:['🟢 Đường ngắm xanh = khả thi, hiện % thành công công khai. 🔴 Đỏ = thiếu cấp, thả sẽ đứt dây/gãy lưỡi.','🟢 Green aim = feasible, shows public success %. 🔴 Red = under-level, casting snaps the line/hook.','🟢 绿色瞄准=可行并公开成功率。🔴 红色=等级不足,抛出会断线/断钩。','🟢 초록=가능, 성공률 공개. 🔴 빨강=레벨 부족, 던지면 줄/바늘이 끊어짐.','🟢 緑=可能・成功率表示。🔴 赤=レベル不足、投げると切れる。'],
+guide3:['⚡ Cường hóa lực kéo x2/x5/x10: thưởng nhân lên nhưng giảm tỷ lệ và tốn xu cường hóa.','⚡ Pull power-up x2/x5/x10: multiplies reward but lowers success and costs xu.','⚡ 强化拉力x2/x5/x10:奖励倍增但成功率降低并消耗币。','⚡ 당김 강화 x2/x5/x10: 보상 배수, 성공률 감소, xu 소모.','⚡ 牽引強化x2/x5/x10:報酬倍増、成功率ダウン、xu消費。'],
+guide4:['🔮 Thu hoạch 3 bước: Cầu Năng Lượng ➔ Nổ Xu & Kim Cương ➔ Lưu Sổ Tay Thiên Văn / Tặng quà giới hạn.','🔮 Harvest loop: Energy Orb ➔ Burst of xu & diamonds ➔ Save to Astronomy Notebook / limited gifting.','🔮 收获三步:能量球➔爆出币与钻石➔存入天文图鉴/限量赠礼。','🔮 수확 3단계: 에너지 구슬 ➔ xu·다이아 폭발 ➔ 도감 저장 / 제한 선물.','🔮 収穫3ステップ: エネルギー球➔xu&ダイヤ爆発➔図鑑保存/限定ギフト。'],
+guide5:['🪑 Ghế Vàng (35k) giữa = quét 180°, thu dây nhanh hơn 30%. Ghế Bạc 15k = 140°. Rìa miễn phí = 90–110°. Có thể Tranh Vị Trí giữa trận.','🪑 Gold seat (35k) = 180° sweep, 30% faster reel. Silver 15k = 140°. Edge free = 90–110°. You can claim seats mid-match.','🪑 金座(35k)=180°,收线快30%。银座15k=140°。边缘免费=90–110°。可中途抢位。','🪑 골드석(35k)=180°, 감기 30% 빠름. 실버 15k=140°. 가장자리 무료=90–110°. 중간에 쟁탈 가능.','🪑 金席(35k)=180°、巻取30%速い。銀15k=140°。端は無料=90–110°。試合中に奪える。'],
+guide6:['⚠ Cấp thiên thể 6 và 7 đều cần trang bị Cấp 7 (trần trang bị).','⚠ Celestial Lv 6 and 7 both need Lv 7 gear (gear cap).','⚠ 6级和7级天体都需要7级装备(装备上限)。','⚠ 6·7레벨 천체 모두 7레벨 장비 필요 (장비 상한).','⚠ 天体Lv6・7はどちらもLv7装備が必要(上限)。'],
+daysLeft:['Chạm tên người chơi để Báo cáo / Chặn / Tặng quà','Tap a player name to Report / Block / Gift','点击玩家名字可举报/屏蔽/赠礼','플레이어 이름을 눌러 신고/차단/선물','名前をタップで通報/ブロック/ギフト'],
+muted:['(đã chặn)','(blocked)','(已屏蔽)','(차단됨)','(ブロック済)'],
+vipOn:['VIP đang bật','VIP active','VIP已激活','VIP 활성','VIP有効'],
+roomLobby:['Về sảnh','Lobby','返回大厅','로비','ロビー'],
+dem2:['Demo: IAP & quảng cáo đều giả lập','Demo: IAP & ads are simulated','演示:内购和广告均为模拟','데모: 인앱결제·광고는 모의','デモ:課金・広告は疑似'],
+};
+let LANG='vi';
+function T(k,...a){const e=D[k];if(!e){return k}let s=e[LI[LANG]];if(LANG==='zh-TW')s=toTW(s);return s.replace(/\{(\d)\}/g,(m,i)=>a[i]!=null?a[i]:'')}
+function TA(k,i){const e=D[k];const a=e[LI[LANG]];const s=a[i];return LANG==='zh-TW'?toTW(s):s}
+function detectLang(){const l=(navigator.language||'vi').toLowerCase();if(/^zh/.test(l))return /tw|hk|hant|mo/.test(l)?'zh-TW':'zh';if(l.startsWith('ko'))return 'ko';if(l.startsWith('ja'))return 'ja';if(l.startsWith('en')&&AUTO_DETECT_EN)return 'en';return 'vi'}
+const AUTO_DETECT_EN=false; // GDD: auto-detect device language; set true to also auto-pick English (default stays Vietnamese)
+
+/* ====== data ====== */
+const K=1000;
+const ROD_P=[0,10,20,35,50,65,80,100].map(x=>x*K), HOOK_P=[0,5,10,18,25,33,42,50].map(x=>x*K), LINE_P=[0,2,6,12,18,25,32,40].map(x=>x*K);
+const WINCH_P=[5,8,12,17,23,30,40,52,67,85,108,138,175,220].map(x=>x*K);
+const NAMES={
+ rod:{vi:['Cần Tre','Cần Sợi Thủy Tinh','Cần Hợp Kim Nhôm','Cần Nguyệt Quang','Cần Titan Sao','Cần Plasma','Cần Lượng Tử','Cần Laniakea'],en:['Bamboo Rod','Fiberglass Rod','Alloy Rod','Moonlight Rod','Star Titan Rod','Plasma Rod','Quantum Rod','Laniakea Rod']},
+ hook:{vi:['Lưỡi Sắt Thô','Lưỡi Đơn','Lưỡi Đôi','Lưỡi Ba','Lưỡi Ba Thép','Lưỡi Ba Hợp Kim','Lưỡi Neo Plasma','Lưỡi Ba Tiêu Titan'],en:['Raw Iron Hook','Single Hook','Double Hook','Triple Hook','Steel Triple','Alloy Triple','Plasma Anchor','Titan Triple Hook']},
+ line:{vi:['Cước Nylon 0.15mm','Cước Nylon 0.30mm','Cước Fluorocarbon','Dây PE 4 Lõi','Dây PE 8 Lõi','Dây Sợi Carbon','Dây Dù Đan','Cáp Thép Đa Sợi'],en:['Nylon 0.15mm','Nylon 0.30mm','Fluorocarbon','PE 4-core','PE 8-core','Carbon Fiber','Braided Parachute','Multi-strand Steel Cable']},
+ winch:{vi:['Tời Tay Quay','Tời Lò Xo','Tời Điện Mini','Tời Động Cơ','Tời Turbo','Tời Ion','Tời Plasma','Tời Từ Trường','Tời Neutron','Tời Lượng Tử','Tời Hố Đen','Tời Sao Xung','Tời Vật Chất Tối','Tời Vô Cực'],en:['Hand Crank','Spring Winch','Mini Electric','Motor Winch','Turbo Winch','Ion Winch','Plasma Winch','Magnetic Winch','Neutron Winch','Quantum Winch','Black Hole Winch','Pulsar Winch','Dark Matter Winch','Infinity Winch']}
+};
+function gname(kind,i){const o=NAMES[kind];return (LANG==='vi'?o.vi:o.en)[i]}
+const TIER={ // internal t = 0..6 ; displayed level t+1
+ r:[13,16,21,26,30,34,40], val:[8000,18000,40000,90000,200000,450000,1000000],
+ col:['#4aa3ff','#c9cdd6','#ffc933','#b48aff','#ff8ad0','#7affd0','#ffffff'], base:[72,68,64,58,52,46,40], weight:[1,1.2,1.4,1.6,1.8,2,2.2]
+};
+const reqLv=t=>Math.min(7,t+2);
+const ENH=[1,2,5,10], ENH_PEN=[0,10,30,50], ENH_COST=[0,2000,6000,15000];
+const GOLD_LAD=[35,50,70,100,140].map(x=>x*K), SILV_LAD=[15,25,35,50,70].map(x=>x*K);
+const RANK_XP=[0,100,300,700,1500,3000,6000];
+const BOTS=[['Minh_Star','vi'],['LanAnh99','vi'],['Tuấn2k','vi'],['Kenji','ja'],['Park_JH','ko'],['Alex','en'],['小明','zh'],['Hana','ja'],['Bảo Ngọc','vi'],['Sarah_K','en'],['王大力','zh'],['Dũng Cá','vi'],['MinJi','ko'],['Tony','en'],['Thu Hà','vi'],['Linh_Moon','vi'],['Yuki','ja'],['Hùng Sao','vi'],['Chen','zh'],['Jisoo','ko']];
+const PH=[
+['Chào mọi người!','Hi everyone!','大家好!','안녕하세요 여러분!','みなさんこんにちは!'],
+['Ai có ghế vàng nhường mình với','Anyone willing to share a gold seat?','谁愿意让个金座?','골드석 양보할 분?','金の席ゆずってくれる人いる?'],
+['Vừa kéo được Ngân Hà luôn!','Just pulled a Galaxy!','刚拉到银河系了!','방금 은하를 건졌어요!','銀河を釣り上げた!'],
+['Dây đứt rồi, đau ví quá','My line snapped, ouch','线断了,心疼钱包','줄이 끊어졌어요 ㅠㅠ','糸が切れた…'],
+['Cường hóa x5 đáng thử đó','Power-up x5 is worth a try','强化x5值得一试','강화 x5 해볼 만해요','強化x5おすすめ'],
+['Lưỡi ba tiêu Titan xịn lắm','The Titan triple hook is great','钛合金三钩很棒','티타늄 삼중 바늘 최고','チタン三本針は最高'],
+['Ai chơi tối nay không?','Anyone playing tonight?','今晚有人玩吗?','오늘 밤 같이 할 사람?','今夜だれか遊ぶ?'],
+['Đá thiên thạch phiền ghê','These meteors are annoying','陨石太烦了','운석 너무 귀찮아요','隕石じゃまだな'],
+['Sắp lên VIP rồi!','Almost VIP!','快升VIP了!','곧 VIP예요!','もうすぐVIP!'],
+['Game vui quá!','Fun game!','好玩!','재밌다!','楽しい!'],
+['Ghế vàng quét 180° đã thật','Gold seat 180° sweep is so good','金座180°太爽了','골드석 180° 최고','金席180°最高'],
+['Ai tặng mình dây cấp 1 với 😅','Could someone gift me a Lv1 line? 😅','谁送我一根1级线 😅','1레벨 줄 선물해주실 분 😅','Lv1ラインちょうだい 😅']];
+const BADWORDS=/\b(fuck|shit|dm|đm|vcl)\b/gi;
+
+/* ====== save ====== */
+const SKEY='hstt_save_v1';
+const DEF=()=>({xu:60000,dia:10,xp:0,rod:0,hook:0,hookDur:12,line:0,lineDur:12,winch:0,charm:0,kits:0,tickets:0,vip:false,shieldUntil:0,roomCardUntil:0,nb:[0,0,0,0,0,0,0],cores:[0,0,0,0,0,0,0],buff:{t:null,until:0},adPts:0,adsToday:0,adDay:'',shareToday:0,giftToday:0,giftRecv:0,giftDay:'',lang:null,blocked:[],noAds:false,bp:false,refUsed:false,sound:true,casts:0,wins:0,name:'Phi Hành Gia'});
+function loadSave(){try{const o=JSON.parse(localStorage.getItem(SKEY));if(o)return Object.assign(DEF(),o)}catch(e){}return DEF()}
+let S=loadSave();
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function dayKey(){return new Date().toISOString().slice(0,10)}
+function dailyReset(){const d=dayKey();if(S.adDay!==d){S.adDay=d;S.adsToday=0;S.shareToday=0}if(S.giftDay!==d){S.giftDay=d;S.giftToday=0;S.giftRecv=0}}
+const MILES=[5,15,30,60];
+const nbMiles=()=>S.nb.reduce((a,c)=>a+MILES.filter(m=>c>=m).length,0);
+const maxDur=()=>12+nbMiles();
+const rankIdx=()=>{let r=0;RANK_XP.forEach((x,i)=>{if(S.xp>=x)r=i});return r};
+const vipActive=()=>S.vip;
+const giftCap=()=>{const r=rankIdx();return S.vip?clamp(2+Math.floor(r/2),2,5):1};
+const buffOn=t=>S.buff.t===t&&S.buff.until>now();
+const shieldOn=()=>S.shieldUntil>now();
+
+/* ====== canvas / layout ====== */
+const W=390; let H=760, SC=1, DPR=1, TOPH=80, seatY=104, FT=134, FB=560;
+const cv=$('#cv'), ctx=cv.getContext('2d'), appEl=$('#app');
+function resize(){
+ const r=appEl.getBoundingClientRect(); DPR=Math.min(window.devicePixelRatio||1,2.5); SC=r.width/W; H=r.height/SC;
+ cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR);
+ ctx.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ const oldFT=FT,oldFB=FB;
+ const tp=$('#top'); TOPH=(tp.classList.contains('hidden')?80:tp.getBoundingClientRect().height/SC);
+ seatY=TOPH+22; FT=seatY+26;
+ const bt=$('#bot'); FB=bt.classList.contains('hidden')?H-150:Math.max(FT+150,(bt.getBoundingClientRect().top-r.top)/SC-2);
+ if(G.room&&G.objs&&(oldFB!==FB||oldFT!==FT)){for(const o of G.objs){const f=(o.y-oldFT)/Math.max(1,oldFB-oldFT);o.y=FT+f*(FB-FT);o.ox=o.x;o.oy=o.y}}
+ if(G.room)layoutSeats();
+}
+window.addEventListener('resize',resize);
+
+/* ====== game state ====== */
+const G={screen:'lobby',room:null,objs:[],miners:[],seats:[],fx:[],floats:[],respawn:[],enh:0,seated:false,stars:[],t:0,chat:[],steal:null,stealT:60,botChatT:5,famWarned:false};
+for(let i=0;i<90;i++)G.stars.push({x:Math.random()*W,y:Math.random()*1000,r:Math.random()*1.3+.3,a:Math.random()*6.28,sp:Math.random()*.6+.2});
+
+function roomCfg(type){return {N:{n:15,tiers:[0,1,2]},V:{n:9,tiers:[3,4,5,6]},F:{n:7,tiers:[0,1,2]}}[type]}
+function seatTypeOf(i,n){const c=(n-1)/2;const order=[...Array(n).keys()].sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)||a-b);const rank=order.indexOf(i);const silver=n>=12?4:2;return rank<3?'gold':rank<3+silver?'silver':'edge'}
+function layoutSeats(){const n=G.seats.length;G.seats.forEach((s,i)=>{s.x=n>1?20+i*(W-40)/(n-1):W/2;s.y=seatY})}
+function sweepDeg(s){return s.type==='gold'?180:s.type==='silver'?140:s.edgeDeg}
+function seatName(type){return T(type==='gold'?'seatGold':type==='silver'?'seatSilver':'seatEdge')}
+
+function startRoom(type,opts={}){
+ const cfg=roomCfg(type);
+ G.screen='room';
+ G.room={type,n:cfg.n,tiers:cfg.tiers.slice(),code:opts.code||null,guest:!!opts.guest,alliance:false,khaoUntil:0,sess:opts.sess||{until:Infinity,casts:Infinity}};
+ G.famWarned=false;G.steal=null;G.stealT=rnd(45,80);G.enh=0;G.fx=[];G.floats=[];G.respawn=[];G.seated=false;
+ const bots=shuffle(BOTS).slice(0,cfg.n-1);
+ G.seats=[];for(let i=0;i<cfg.n;i++)G.seats.push({x:0,y:0,type:seatTypeOf(i,cfg.n),edgeDeg:ri(90,110),owner:null,paid:0,until:0,bidIdx:-1});
+ G.miners=[mkMiner({name:T('you'),lang:LANG,isMe:true})];
+ bots.forEach(b=>G.miners.push(mkMiner({name:b[0],lang:b[1],isMe:false})));
+ G.me=G.miners[0];
+ resize();layoutSeats();
+ spawnField();
+ // chat
+ G.chat=[];G.botChatT=3;
+ $('#lobby').classList.add('hidden');['top','bot','dock','khao'].forEach(id=>$('#'+id).classList.remove('hidden'));
+ resize();layoutSeats();spawnField();
+ showPick();
+ renderHUD();
+}
+function mkMiner(o){return Object.assign({seat:-1,ang:0,dir:Math.random()<.5?1:-1,state:'swing',len:0,dx:0,dy:1,obj:null,plan:null,enh:0,cd:rnd(1,6),charmOn:false,t0:0,slipAt:0,pct:0,snapT:0,gold:false},o,{ang:rnd(-.4,.4)})}
+function assignSeats(choice){ // choice: 'gold'|'silver'|'random'
+ const n=G.seats.length;const idx=[...Array(n).keys()];
+ let mine;
+ if(choice==='gold')mine=pick(idx.filter(i=>G.seats[i].type==='gold'));
+ else if(choice==='silver')mine=pick(idx.filter(i=>G.seats[i].type==='silver'));
+ else mine=pick(idx);
+ const rest=shuffle(idx.filter(i=>i!==mine));
+ G.seats[mine].owner=G.me;G.me.seat=mine;
+ G.miners.slice(1).forEach((m,k)=>{const si=rest[k];G.seats[si].owner=m;m.seat=si});
+ if(choice==='gold'||choice==='silver'){const s=G.seats[mine];s.paid=choice==='gold'?GOLD_LAD[0]:SILV_LAD[0];s.until=now()+15*60000;s.bidIdx=0}
+ // bots at gold/silver have a bid
+ G.seats.forEach(s=>{if(s.owner&&!s.owner.isMe&&s.type!=='edge'&&Math.random()<.6){s.bidIdx=0}});
+ G.seated=true;
+ const st=G.seats[mine];toast(T('youSeat',seatName(st.type)+' · '+T('seatAngle',sweepDeg(st))),'good');
+}
+function seatSwap(a,b,refundFor){ // swap occupants of seats a,b
+ const sa=G.seats[a],sb=G.seats[b];const oa=sa.owner,ob=sb.owner;
+ const ta={paid:sa.paid,until:sa.until,bidIdx:sa.bidIdx},tb={paid:sb.paid,until:sb.until,bidIdx:sb.bidIdx};
+ sa.owner=ob;sb.owner=oa;oa.seat=b;ob.seat=a;
+ Object.assign(sa,tb);Object.assign(sb,ta);
+ // retract any extended hooks cleanly
+ [oa,ob].forEach(m=>{if(m.obj){m.obj.state='idle';m.obj=null}m.state='swing';m.len=0});
+}
+function seatPriceFor(i){const s=G.seats[i];const lad=s.type==='gold'?GOLD_LAD:SILV_LAD;return lad[Math.min(lad.length-1,s.bidIdx+1)]}
+
+/* ====== field objects ====== */
+function spawnField(){
+ G.objs=[];const tiers=G.room.tiers;const counts=tiers.length===3?[6,5,4]:[4,3,3,2];
+ tiers.forEach((t,k)=>{for(let i=0;i<counts[k];i++)placeObj('cel',t,k)});
+ for(let i=0;i<(tiers.length===3?6:5);i++)placeObj('rock',0,-1);
+}
+function bandOf(k){const n=G.room.tiers.length;const hgt=(FB-FT)/n;return [FT+k*hgt,FT+(k+1)*hgt]}
+function placeObj(kind,t,band){
+ const r=kind==='rock'?rnd(10,18):TIER.r[t]*(G.room.tiers.length===4?1:1);
+ for(let tries=0;tries<80;tries++){
+  const x=rnd(r+6,W-r-6);let y;
+  if(band>=0){const [a,b]=bandOf(band);y=rnd(a+r*.8,Math.max(a+r*.8+1,b-r*.8))}else y=rnd(FT+r+10,FB-r-6);
+  if(G.objs.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+r+8)){const o={kind,t,x,y,ox:x,oy:y,r,state:'idle',ph:rnd(0,6.28),seed:Math.random(),band,orb:false,orbT:0,crack:0,fade:0};G.objs.push(o);return o}
+ }
+ const x=rnd(r+6,W-r-6),y=rnd(FT+r,FB-r);const o={kind,t,x,y,ox:x,oy:y,r,state:'idle',ph:rnd(0,6.28),seed:Math.random(),band,orb:false,orbT:0,crack:0,fade:0};G.objs.push(o);return o;
+}
+
+/* ====== success % ====== */
+function pctFor(t,enh,charmOn,includeAll=true){
+ const mg=Math.min(S.rod,S.hook,S.line),req=reqLv(t);
+ if(mg<req)return null;
+ let p=TIER.base[t]+Math.min(3,mg-req)*4+S.winch*0.7+nbMiles()+rankIdx()+(charmOn?20:0)+(buffOn('pull')?8:0)+(G.room&&G.room.khaoUntil>now()?15:0)-ENH_PEN[enh];
+ return clamp(Math.round(p),5,97);
+}
+function reelSpeed(m,o){
+ let v=190;
+ if(m.isMe){v*=1+0.05*S.rod+0.06*S.winch;if(buffOn('speed'))v*=1.3}else v*=1.25;
+ if(G.seats[m.seat]&&G.seats[m.seat].type==='gold')v/=0.7;
+ if(o)v/=TIER.weight[o.t];
+ return v;
+}
+function rayHit(x0,y0,dx,dy){
+ let best=null,bt=1e9;
+ for(const o of G.objs){if(o.state!=='idle')continue;const ox=o.x-x0,oy=o.y-y0;const b=ox*dx+oy*dy;if(b<0)continue;const c=ox*ox+oy*oy-(o.r+3)*(o.r+3);const d=b*b-c;if(d<0)continue;const t=b-Math.sqrt(d);if(t>=0&&t<bt){bt=t;best=o}}
+ // bounds
+ let tb=1e9;if(dx>1e-4)tb=Math.min(tb,(W-x0)/dx);if(dx<-1e-4)tb=Math.min(tb,(0-x0)/dx);if(dy>1e-4)tb=Math.min(tb,(FB-y0)/dy);
+ if(best&&bt<tb)return {o:best,t:bt};return {o:null,t:tb}
+}
+
+/* ====== miners ====== */
+function seatPos(m){const s=G.seats[m.seat];return [s.x,s.y+7]}
+function updMiner(m,dt){
+ if(m.seat<0)return;const s=G.seats[m.seat];const [sx,sy]=seatPos(m);const maxA=(sweepDeg(s)/2)*Math.PI/180*0.97;
+ if(m.state==='swing'){
+  m.ang+=m.dir*dt*(m.isMe?1.35:1.1);
+  if(m.ang>maxA){m.ang=maxA;m.dir=-1}if(m.ang<-maxA){m.ang=-maxA;m.dir=1}
+  if(!m.isMe){m.cd-=dt;if(m.cd<=0)botCast(m)}
+ }else if(m.state==='out'){
+  const step=330*dt;let rem=step;
+  while(rem>0){const st=Math.min(5,rem);rem-=st;m.len+=st;const x=sx+m.dx*m.len,y=sy+m.dy*m.len;
+   const o=G.objs.find(o=>o.state==='idle'&&Math.hypot(o.x-x,o.y-y)<o.r+3);
+   if(o){onHit(m,o);break}
+   if(x<-2||x>W+2||y>FB){m.state='back';m.obj=null;break}
+  }
+ }else if(m.state==='back'){
+  m.len-=reelSpeed(m,m.obj)*dt;const x=sx+m.dx*Math.max(0,m.len),y=sy+m.dy*Math.max(0,m.len);
+  if(m.obj){const o=m.obj;o.x=x+m.dx*o.r*.5;o.y=y+m.dy*o.r*.5;
+   if(m.plan==='slip'&&m.len<=m.slipAt){slipEvent(m)}}
+  if(m.len<=0)finishCast(m);
+ }else if(m.state==='snap'){m.snapT-=dt;if(m.snapT<=0){m.state='swing';m.len=0}}
+}
+function botCast(m){
+ m.cd=rnd(3,9);m.dx=Math.sin(m.ang);m.dy=Math.cos(m.ang);m.len=0;m.state='out';m.obj=null;m.plan=null;
+ const r=Math.random();m.enh=r<.07?2:r<.12?3:0;
+}
+function onHit(m,o){
+ if(o.kind==='rock'){
+  m.state='back';m.obj=null;m.plan=null;
+  if(m.isMe){const ch=Math.max(.05,.5-S.line*.07);addFloat(o.x,o.y-o.r,'💥','#ffb070');
+   if(Math.random()<ch){doBreak(m,'rock')}else toast(T('rockHit'))}
+  return;
+ }
+ o.state='claimed';m.obj=o;
+ if(m.isMe){
+  const p=pctFor(o.t,m.enh,m.charmOn);
+  if(p===null){m.lastReq=reqLv(o.t);addFloat(o.x,o.y-o.r-4,'✖','#ff5a5a');o.state='idle';m.obj=null;doBreak(m,'under');o.crack=.4;return}
+  m.pct=p;m.plan=Math.random()*100<p?'ok':'slip';m.slipAt=m.len*rnd(.3,.7);
+ }else{
+  m.plan=Math.random()<.55?'ok':'slip';m.slipAt=m.len*rnd(.3,.7);
+ }
+ if(m.plan==='ok'){o.orb=true;o.orbT=0;burst(o.x,o.y,TIER.col[o.t],10)}else o.crack=1;
+ m.state='back';
+}
+function slipEvent(m){
+ const o=m.obj;if(!o)return;o.state='idle';o.orb=false;o.crack=0;o.x=o.ox;o.y=o.oy;o.fade=.6;m.obj=null;m.plan=null;
+ if(m.isMe){toast(T('slipped'),'bad');addFloat(m.sx||seatPos(m)[0],seatPos(m)[1]+m.len,'💨','#fff');doBreak(m,'slip',true)}
+}
+function doBreak(m,why,keepBack){
+ // choose part
+ let part;const req=m.obj?reqLv(m.obj.t):0;
+ if(why==='under'){part=null;const cand=[];if(S.hook<(m.reqNeeded||99))cand.push('hook');cand.push('hook','line');part=pick(['hook','line'])}
+ else if(why==='rock')part='line';
+ else part=pick(['hook','line']);
+ if(why==='under'){ // pick weaker part, rod can't break
+  const need=m.lastReq||0;const c=[];if(S.hook<need)c.push('hook');if(S.line<need)c.push('line');if(c.length)part=pick(c)}
+ if(why!=='under'&&S.kits>0){S.kits--;save();toast(T('kitSaved'),'good');m.state='back';m.obj=null;m.plan=null;renderHUD();return}
+ const k=part==='hook'?'hookDur':'lineDur';
+ S[k]=0;
+ const lvl=part==='hook'?S.hook:S.line;
+ toastSnap(part,why);
+ m.state='snap';m.snapT=.7;m.obj=null;m.plan=null;m.snapPart=part;m.snapLen=m.len;
+ snd('snap');
+ if(lvl===0){S[k]=maxDur();/* L0 gear is free to replace */}
+ save();renderHUD();
+}
+function toastSnap(part,why){
+ const msg=T(part==='hook'?'snapHook':'snapLine');
+ const needBuy=(part==='hook'?S.hook:S.line)>0;
+ G.lastBreak={part,at:now()};
+ if(needBuy){
+  toast(msg,'bad',{label:T('reviveAd'),fn:()=>watchAd(()=>{S[part==='hook'?'hookDur':'lineDur']=maxDur();save();renderHUD();toast(T('revived'),'good')})},6000);
+ }else toast(msg,'bad');
+}
+function finishCast(m){
+ const o=m.obj;
+ if(o&&m.plan==='ok'){
+  o.state='dead';G.objs=G.objs.filter(x=>x!==o);G.respawn.push({kind:o.kind,t:o.t,band:o.band,at:now()+rnd(4000,8000)});
+  const [sx,sy]=seatPos(m);
+  if(m.isMe){giveReward(o.t,m.enh,sx,sy)}
+  else botReward(m,o.t);
+ }else if(o){o.state='idle';o.orb=false}
+ m.obj=null;m.plan=null;m.state='swing';m.len=0;
+}
+function giveReward(t,enh,x,y){
+ const mult=ENH[enh];let xu=TIER.val[t]*rnd(.9,1.1)*mult*(buffOn('luck')?1.25:1);xu=Math.round(xu/10)*10;
+ let dia=Math.random()<.2+.05*t?ri(1,2+t)*(enh>=2?2:1):0;
+ S.xu+=xu;S.dia+=dia;S.xp+=(t+1)*10*mult;S.wins++;S.nb[t]++;S.cores[t]++;
+ if(S.hook>0)S.hookDur=Math.max(0,S.hookDur-1);if(S.line>0)S.lineDur=Math.max(0,S.lineDur-1);
+ if(S.hookDur<=0&&S.hook===0)S.hookDur=maxDur();if(S.lineDur<=0&&S.line===0)S.lineDur=maxDur();
+ burst(x,y+10,'#ffd45a',22,true);if(dia)burst(x,y+10,'#6ee7ff',10,true);
+ addFloat(W/2,seatY+40,'+'+fmt(xu)+' xu'+(dia?'  +'+dia+'💎':''),'#ffe27a',1.6);
+ const tn=TA('cel',t);
+ toast('✨ '+tn+(mult>1?' x'+mult:'')+' → +'+fmt(xu)+' xu'+(dia?' +'+dia+'💎':'')+' · 📖+1','good',null,2500);
+ if(t>=2||mult>=5)ticker(T('bigWin',T('you'),tn,mult>1?' x'+mult:''));
+ const m5=MILES.includes(S.nb[t]);if(m5)toast('📖 '+tn+': '+S.nb[t]+' ✓ +1% / +1🔧','warn');
+ snd('win');save();renderHUD();
+}
+function botReward(m,t){
+ const mult=ENH[m.enh];const [sx,sy]=seatPos(m);burst(sx,sy+10,TIER.col[t],8);
+ if(t>=2||mult>=5)ticker(T('bigWin',m.name,TA('cel',t),mult>1?' x'+mult:''),true);
+}
+
+/* ====== fx ====== */
+function burst(x,y,col,n,coin){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(40,150);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:rnd(.5,1.1),max:1.1,col,r:coin?rnd(2.5,4.5):rnd(1.5,3),coin:!!coin})}}
+function addFloat(x,y,txt,col,life=1){G.floats.push({x,y,txt,col,life,max:life})}
+function coinRain(){for(let i=0;i<60;i++)G.fx.push({x:rnd(0,W),y:rnd(-80,0),vx:rnd(-10,10),vy:rnd(80,220),life:rnd(1.5,3),max:3,col:Math.random()<.2?'#6ee7ff':'#ffd45a',r:rnd(3,5),coin:true,rain:true})}
+let actx=null;
+function snd(k){if(!S.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const f={cast:420,win:880,snap:140,ui:600}[k]||500;o.frequency.value=f;o.type=k==='snap'?'sawtooth':'sine';g.gain.value=.05;o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+(k==='win'?.35:.12));o.stop(actx.currentTime+.4);if(k==='win')o.frequency.setValueAtTime(1180,actx.currentTime+.12)}catch(e){}}
+
+/* ====== draw ====== */
+function drawBG(t){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0d2e');g.addColorStop(.5,'#0b0a24');g.addColorStop(1,'#04030f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#6a3cff14';ctx.beginPath();ctx.arc(80,H*.45,130,0,7);ctx.fill();ctx.fillStyle='#ff4a9a10';ctx.beginPath();ctx.arc(320,H*.7,150,0,7);ctx.fill();
+ for(const s of G.stars){const a=.4+.6*Math.abs(Math.sin(t*s.sp+s.a));ctx.fillStyle=`rgba(255,255,255,${a*.8})`;ctx.fillRect(s.x,(s.y+t*4*s.sp)%H,s.r,s.r)}
+}
+function drawBands(){
+ const tiers=G.room.tiers;tiers.forEach((t,k)=>{const [a,b]=bandOf(k);
+  ctx.fillStyle=k%2?'#ffffff05':'#ffffff0a';ctx.fillRect(0,a,W,b-a);
+  ctx.fillStyle='#8aa0ff66';ctx.font='600 9px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(T('catchTier',t+1,TA('cel',t)),5,a+11);
+  ctx.fillStyle='#ffffff18';ctx.fillRect(0,a,W,1);
+ });
+}
+function drawObj(o,t){
+ const y=o.y+Math.sin(t*1.2+o.ph)*(o.state==='idle'?1.5:0), x=o.x;
+ ctx.save();ctx.translate(x,y);
+ if(o.fade>0){ctx.globalAlpha=1-o.fade*.5;}
+ if(o.orb){ // energy orb
+  o.orbT=Math.min(1,o.orbT+0.04);const R=o.r*(1-o.orbT*.45)+4;const col=TIER.col[o.t];
+  const g=ctx.createRadialGradient(0,0,1,0,0,R*1.8);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,'#0000');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*1.8,0,7);ctx.fill();
+  ctx.strokeStyle='#ffffffaa';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();ctx.restore();return}
+ if(o.kind==='rock'){drawRock(o)}else{drawCel(o,t)}
+ if(o.crack>0){ctx.strokeStyle='#ff4a4a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,o.r+3,0,7);ctx.stroke();o.crack=Math.max(0,o.crack-.01)}
+ ctx.restore();
+}
+function drawRock(o){
+ const r=o.r;ctx.fillStyle='#5b5560';ctx.strokeStyle='#8b8493';ctx.lineWidth=1.5;ctx.beginPath();
+ for(let i=0;i<8;i++){const a=i/8*6.283,rr=r*(.75+.25*Math.sin(o.seed*50+i*2.3));ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+ ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#3d3942';ctx.beginPath();ctx.arc(-r*.2,-r*.15,r*.22,0,7);ctx.arc(r*.25,r*.2,r*.15,0,7);ctx.fill();
+}
+function glow(col,R){const g=ctx.createRadialGradient(0,0,R*.6,0,0,R*1.7);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*1.7,0,7);ctx.fill()}
+function drawCel(o,t){
+ const r=o.r,c=TIER.col[o.t];glow(c,r);
+ switch(o.t){
+ case 0:{ctx.fillStyle='#2a74d8';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle='#3fb26a';ctx.beginPath();ctx.ellipse(-3,-2,5,4,.5,0,7);ctx.ellipse(4,4,3,2.5,0,0,7);ctx.fill();ctx.strokeStyle='#bfe3ff88';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();break}
+ case 1:{ctx.fillStyle='#c9cdd6';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle='#9aa0ad';[[-5,-4,3],[4,2,4],[-2,7,2.2],[6,-6,2]].forEach(a=>{ctx.beginPath();ctx.arc(a[0]*r/13,a[1]*r/13,a[2]*r/13,0,7);ctx.fill()});break}
+ case 2:{ctx.fillStyle='#ffc933';ctx.beginPath();ctx.arc(0,0,r*.45,0,7);ctx.fill();ctx.strokeStyle='#ffffff33';ctx.lineWidth=1;[.7,1].forEach((k,i)=>{ctx.beginPath();ctx.ellipse(0,0,r*k,r*k*.45,.4,0,7);ctx.stroke();const a=t*(1.4-i*.5)+o.ph;ctx.fillStyle=i?'#7fd0ff':'#ff8a5a';ctx.beginPath();ctx.arc(Math.cos(a)*r*k*Math.cos(.4)-Math.sin(a)*r*k*.45*Math.sin(.4),Math.cos(a)*r*k*Math.sin(.4)+Math.sin(a)*r*k*.45*Math.cos(.4),2.6,0,7);ctx.fill()});break}
+ case 3:case 4:{const n=o.t===3?1:3;for(let k=0;k<n;k++){ctx.save();if(n>1){const a=k/3*6.28+t*.2;ctx.translate(Math.cos(a)*r*.5,Math.sin(a)*r*.5)}ctx.rotate(t*.3+k);const R=n>1?r*.5:r;
+   ctx.fillStyle=n>1?'#ff8ad0':'#d6b8ff';ctx.beginPath();ctx.arc(0,0,R*.2,0,7);ctx.fill();
+   for(let arm=0;arm<2;arm++)for(let i=0;i<14;i++){const a=i*.28+arm*3.14,rr=R*(.2+i*.055);ctx.globalAlpha=.9-i*.04;ctx.fillStyle=n>1?'#ffb0e0':'#b48aff';ctx.fillRect(Math.cos(a)*rr-1,Math.sin(a)*rr-1,2.2,2.2)}
+   ctx.restore()}ctx.globalAlpha=1;break}
+ case 5:{ctx.strokeStyle='#7affd0aa';ctx.lineWidth=1;const pts=[];for(let i=0;i<9;i++){const a=i/9*6.28+o.seed*6;pts.push([Math.cos(a)*r*(.5+.45*((i*7)%3)/2),Math.sin(a)*r*(.5+.45*((i*5)%3)/2)])}pts.push([0,0]);
+   for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){if((i+j)%3!==0)continue;ctx.beginPath();ctx.moveTo(...pts[i]);ctx.lineTo(...pts[j]);ctx.stroke()}
+   ctx.fillStyle='#d8fff0';pts.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],2.2+Math.sin(t*3+p[0])*.6,0,7);ctx.fill()});break}
+ case 6:{const g=ctx.createRadialGradient(-r*.3,-r*.3,2,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.5,'#9ad0ff66');g.addColorStop(.8,'#c88aff55');g.addColorStop(1,'#ff9ad088');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#fff';for(let i=0;i<14;i++){const a=i*2.4+t*.2,rr=r*.8*((i*37%10)/10);ctx.fillRect(Math.cos(a)*rr,Math.sin(a)*rr,1.6,1.6)}break}
+ }
+}
+function drawHookShape(x,y,ang,col){
+ ctx.save();ctx.translate(x,y);ctx.rotate(-ang);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,4);ctx.moveTo(0,4);ctx.quadraticCurveTo(-8,5,-7,-1);ctx.moveTo(0,4);ctx.quadraticCurveTo(8,5,7,-1);ctx.moveTo(0,4);ctx.lineTo(0,9);ctx.stroke();ctx.restore();
+}
+function drawMiners(t){
+ G.seats.forEach((s,i)=>{
+  const m=s.owner;const me=m&&m.isMe;
+  if(s.type==='gold'){const g=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,24);g.addColorStop(0,'#ffcc3388');g.addColorStop(1,'#ffcc3300');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,24,0,7);ctx.fill()}
+  const col=s.type==='gold'?'#ffcc33':s.type==='silver'?'#d3dbe8':'#5b6b85';
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(s.x,s.y,me?9:7.5,Math.PI,0);ctx.lineTo(s.x+(me?9:7.5),s.y+4);ctx.lineTo(s.x-(me?9:7.5),s.y+4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1a2250';ctx.fillRect(s.x-3,s.y-3,6,3);
+  if(m){ctx.fillStyle=me?'#ffd45a':'#9fb0e8';ctx.font=(me?'800 9px':'600 8px')+' system-ui,sans-serif';ctx.textAlign='center';const nm=me?T('you'):m.name;ctx.fillText(me?nm:[...nm][0],s.x,s.y-13);}
+  if(s.type==='gold'){ctx.font='9px system-ui';ctx.fillText('👑',s.x,s.y-22)}
+  if(me){ctx.fillStyle='#ffd45a';ctx.beginPath();ctx.moveTo(s.x-4,s.y-20);ctx.lineTo(s.x+4,s.y-20);ctx.lineTo(s.x,s.y-15);ctx.fill();if(shieldOn()){ctx.font='11px system-ui';ctx.fillText('🛡',s.x+13,s.y-6)}}
+ });
+ // lines
+ for(const m of G.miners){
+  if(m.seat<0)continue;const [sx,sy]=seatPos(m);const me=m.isMe;
+  if(m.state==='swing'){
+   const dx=Math.sin(m.ang),dy=Math.cos(m.ang);
+   if(me){drawAim(sx,sy,dx,dy,m)}
+   drawHookShape(sx+dx*10,sy+dy*10,m.ang,me?'#fff':'#9fb0e888');
+   ctx.strokeStyle=me?'#ffffffcc':'#9fb0e855';ctx.lineWidth=me?1.5:1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+dx*10,sy+dy*10);ctx.stroke();
+  }else if(m.state==='out'||m.state==='back'){
+   const L=Math.max(0,m.len),x=sx+m.dx*L,y=sy+m.dy*L;
+   if(me&&S.bp){ctx.strokeStyle='#6ee7ff55';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke()}
+   ctx.strokeStyle=me?(S.bp?'#b8f4ff':'#ffffff'):'#9fb0e888';ctx.lineWidth=me?2:1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke();
+   drawHookShape(x,y,m.ang,me?'#fff':'#9fb0e8');
+  }else if(m.state==='snap'){
+   const L=m.snapLen||0;ctx.globalAlpha=Math.max(0,m.snapT/.7);ctx.strokeStyle='#ff6a6a';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+m.dx*L*.6,sy+m.dy*L*.6+ (0.7-m.snapT)*80);ctx.stroke();ctx.setLineDash([]);
+   drawHookShape(sx+m.dx*L*.9,sy+m.dy*L*.9+(0.7-m.snapT)*160,m.ang+ (0.7-m.snapT)*4,'#ff6a6a');ctx.globalAlpha=1;
+  }
+ }
+}
+function drawAim(sx,sy,dx,dy,m){
+ const hit=rayHit(sx+dx*10,sy+dy*10,dx,dy);const L=hit.t+10;const o=hit.o;
+ let ok=true,label='',sub='';
+ if(o){const p=pctFor(o.t,G.enh,S.charm>0);
+  if(p===null){ok=false;sub=T('reqGear',reqLv(o.t));m.lastReq=reqLv(o.t)}else{m.lastReq=reqLv(o.t);sub=T('succ',p)}
+  label=T('catchTier',o.t+1,TA('cel',o.t));if(o.kind==='rock'){label=T('rockLbl');ok=false;sub=''}
+ }
+ const col=!o?'#ffffff55':ok?'#3dff8a':'#ff4a4a';
+ ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.setLineDash([5,5]);ctx.lineDashOffset=-G.t*30;ctx.beginPath();ctx.moveTo(sx+dx*10,sy+dy*10);ctx.lineTo(sx+dx*L,sy+dy*L);ctx.stroke();ctx.setLineDash([]);
+ if(o){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+5,0,7);ctx.stroke();
+  ctx.font='700 10px system-ui,sans-serif';ctx.textAlign='center';
+  const w=Math.max(ctx.measureText(label).width,ctx.measureText(sub).width)+12,hh=sub?27:16;
+  let lx=clamp(o.x,w/2+3,W-w/2-3),ly=o.y-o.r-8-hh;if(ly<FT-6)ly=o.y+o.r+10;
+  ctx.fillStyle='#050816dd';ctx.strokeStyle=col;ctx.lineWidth=1;rr(lx-w/2,ly,w,hh,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(label,lx,ly+11);if(sub){ctx.fillStyle=col;ctx.fillText(sub,lx,ly+22)}
+ }
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawFx(dt){
+ for(const f of G.fx){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.rain)f.vy+=220*dt;
+  const a=clamp(f.life/f.max*1.5,0,1);ctx.globalAlpha=a;ctx.fillStyle=f.col;
+  if(f.coin){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill();ctx.strokeStyle='#fff8';ctx.lineWidth=.8;ctx.stroke()}else ctx.fillRect(f.x,f.y,f.r,f.r)}
+ ctx.globalAlpha=1;G.fx=G.fx.filter(f=>f.life>0);
+ for(const f of G.floats){f.life-=dt;f.y-=22*dt;ctx.globalAlpha=clamp(f.life/f.max*1.6,0,1);ctx.font='800 15px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000b';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y)}
+ ctx.globalAlpha=1;G.floats=G.floats.filter(f=>f.life>0);
+}
+
+Object.assign(D,{
+haveBetter:['Bạn đã có đồ cao hơn Cấp 1','You already have better than Lv1','你已有高于1级的装备','이미 더 높은 장비가 있어요','すでに上位装備あり'],
+stealCard:['Giữ ghế ngay!','Keep your seat!','守住座位!','자리를 지키세요!','席を守ろう!'],
+vipNow:['Mua Gói VIP / Kim Cương','VIP / Diamonds','VIP/钻石','VIP/다이아','VIP/ダイヤ'],
+ignore:['Bỏ qua','Ignore','忽略','무시','無視'],
+goVip:['Vào Phòng VIP','Go to VIP room','进入VIP房','VIP방으로','VIPルームへ'],
+dailyN:['Hôm nay: {0}/{1} lượt tặng','Today: {0}/{1} gifts','今日:{0}/{1}次赠送','오늘: {0}/{1}회','本日: {0}/{1}回'],
+sessInfo:['{0} · còn {1}','{0} · {1} left','{0}·剩{1}','{0} · {1} 남음','{0}・残り{1}'],
+vipEntered:['Đã vào Phòng VIP','Entered VIP room','已进入VIP房','VIP방 입장','VIPルームに入室'],
+ticketUsed:['Đã dùng 1 Vé VIP (1 giờ / 20 lượt)','Used 1 VIP Ticket (1 h / 20 casts)','已使用1张VIP票','VIP 티켓 1장 사용','VIPチケット1枚使用'],
+packXuSD:['+50.000 xu (đủ mở Phòng Gia Đình)','+50,000 xu (enough for a Family Room)','+50,000币(够开家人房)','+50,000 xu (가족방 개설 가능)','+50,000xu(家族ルーム可)'],
+packXuMD:['+60.000 xu +5💎 (đủ Ghế Vàng)','+60,000 xu +5💎 (Gold Seat ready)','+60,000币+5💎(够金座)','+60,000 xu +5💎 (골드석 가능)','+60,000xu+5💎(金席OK)'],
+packDiaD:['+150 Kim Cương','+150 diamonds','+150钻石','+150 다이아','+150ダイヤ'],
+teamPack2:['Trợ Lực Nhóm Plus','Team Boost Plus','团队助力Plus','팀 부스트 플러스','チームブーストPlus'],
+teamPack2D:['Cần Cấp 3 + Lưỡi Cấp 3 + Dây PE 4 Lõi + 3 Bùa May Mắn','Rod Lv3 + Hook Lv3 + PE 4-core + 3 Lucky Charms','3级竿+3级钩+PE四芯线+3张幸运符','3레벨 낚싯대+바늘+PE줄+부적 3개','Lv3ロッド+ハリ+PE+お守り3'],
+perMonth:['/tháng','/month','/月','/월','/月'],
+rewardsNote:['Chạm vào tên bot trên ghế hoặc trong chat để Báo cáo / Chặn / Tặng quà.','Tap a bot seat or chat name to Report / Block / Gift.','点击座位或聊天名字可举报/屏蔽/赠礼。','좌석이나 채팅 이름을 눌러 신고/차단/선물.','席やチャット名をタップで通報/ブロック/ギフト。'],
+giftItem:['{0} Cấp {1}','{0} Lv{1}','{1}级{0}','{0} {1}레벨','{0}Lv{1}'],
+chooseGift:['Chọn món:','Choose item:','选择物品:','아이템 선택:','アイテム選択:'],
+famUpTo:['Bạn đang ở Phòng Gia Đình','You are in a family room','你在家人房','가족방에 있어요','家族ルームにいます'],
+});
+
+/* ====== toast / ticker ====== */
+function toast(msg,cls,action,ms=2800){
+ const t=h('div',{class:'toast '+(cls||'')},msg);
+ if(action){t.append(h('button',{onclick:()=>{action.fn();t.remove()}},action.label))}
+ const box=$('#toasts');box.append(t);while(box.children.length>3)box.firstChild.remove();
+ setTimeout(()=>t.remove(),ms);return t;
+}
+const TK={q:[],cur:null,x:0,w:0};
+function ticker(text,quiet){TK.q.push(text);if(TK.q.length>6)TK.q.shift()}
+function tickerStep(dt){
+ const el=$('#tickerIn');
+ if(!TK.cur){const n=TK.q.shift();if(!n){return}TK.cur=n;el.textContent='🌟 '+n;TK.w=el.offsetWidth;TK.x=$('#ticker').offsetWidth}
+ TK.x-=75*dt;el.style.transform=`translateX(${TK.x}px)`;if(TK.x<-TK.w){TK.cur=null;el.textContent=''}
+}
+
+/* ====== sheets / overlay ====== */
+let SH=null;
+function openSheet(key,build,tabs,tab){SH={key,build,tabs,tab:tab||(tabs&&tabs[0][0])};$('#sheetWrap').classList.remove('hidden');renderSheet()}
+function renderSheet(keepScroll){
+ if(!SH)return;const body=$('#shBody');const st=body.scrollTop;
+ $('#shTitle').textContent=typeof SH.key==='function'?SH.key():T(SH.key);
+ const tb=$('#shTabs');tb.innerHTML='';
+ if(SH.tabs){tb.classList.remove('hidden');SH.tabs.forEach(([id,lab])=>{tb.append(h('button',{class:id===SH.tab?'on':'',onclick:()=>{SH.tab=id;renderSheet()}},typeof lab==='function'?lab():T(lab)))})}else tb.classList.add('hidden');
+ body.innerHTML='';SH.build(body,SH.tab);if(keepScroll)body.scrollTop=st;
+}
+function closeSheet(){SH=null;$('#sheetWrap').classList.add('hidden')}
+$('#shClose').onclick=closeSheet;$('#sheetWrap').addEventListener('pointerdown',e=>{if(e.target.id==='sheetWrap')closeSheet()});
+function openOverlay(node,noClose){const o=$('#overlay');o.innerHTML='';o.append(node);o.classList.remove('hidden');o._noClose=!!noClose}
+function closeOverlay(){const o=$('#overlay');o.classList.add('hidden');o.innerHTML='';G.pickActive=false}
+function box(title,textHtml,btns,extra){
+ const b=h('div',{class:'box'},h('h3',null,title),textHtml?h('p',null,textHtml):null,extra||null,h('div',{class:'btns'},btns.map(x=>h('button',{class:'btn '+(x.cls||''),disabled:x.disabled,onclick:()=>{if(x.keep!==true)closeOverlay();x.fn&&x.fn()}},x.label))));return b;
+}
+
+/* ====== economy helpers ====== */
+function spend(xu,dia){
+ if(xu&&S.xu<xu){toast(T('noXu'),'bad');return false}
+ if(dia&&S.dia<dia){toast(T('noDia'),'bad');return false}
+ S.xu-=xu||0;S.dia-=dia||0;save();renderHUD();return true;
+}
+function needXu(kind){
+ const msg=kind==='gold'?T('needGoldXu'):kind==='fam'?T('needFamXu'):T('noXu');
+ openOverlay(box('💰 '+T('xuShort'),msg,[
+  {label:'22.000đ · '+T('packXuS')+' ('+T('demoLbl')+')',cls:'gold',fn:()=>iap(T('packXuS'),'22.000đ',()=>{S.xu+=50000},T('packXuSD'))},
+  {label:T('topup'),cls:'',fn:()=>openTopup()},{label:T('close'),cls:'gray'}]));
+}
+function iap(name,price,apply,desc){
+ openOverlay(box('🛒 '+name+' · '+price,null,[
+  {label:T('confirm')+' ('+T('demoLbl')+')',cls:'green',fn:()=>{apply();save();renderHUD();if(SH)renderSheet(true);toast(T('iapDone',name),'good');snd('win')}},
+  {label:T('cancel'),cls:'gray'}],h('div',null,h('p',null,desc||''),h('p',null,h('span',{class:'tag demo'},'DEMO'),' '+T('demoBuy')))));
+}
+function watchAd(cb){
+ if(S.noAds&&cb&&G.lastBreak){cb();return}
+ let left=3;const btn=h('button',{class:'btn green',disabled:true,onclick:()=>{clearInterval(iv);closeOverlay();cb()}},T('adWait',left));
+ const iv=setInterval(()=>{left--;if(left<=0){clearInterval(iv);btn.disabled=false;btn.textContent=T('adSkip')}else btn.textContent=T('adWait',left)},1000);
+ openOverlay(h('div',{class:'box'},h('h3',null,'📺 '+T('adTitle')),h('div',{class:'big'},'AD'),h('p',null,h('span',{class:'tag demo'},'DEMO')),h('div',{class:'btns'},btn)),true);
+}
+
+/* ====== HUD ====== */
+function rankLabel(){const r=rankIdx();return '★'+(r+1)+' '+(S.bp?T('bpTitle'):TA('rankName',r))}
+function renderHUD(){
+ dailyReset();
+ $('#cXu').textContent='🪙 '+fmt(S.xu);$('#cDia').textContent='💎 '+fmt(S.dia);$('#cRank').textContent=rankLabel();
+ if(G.screen!=='room'){return}
+ const gear=$('#gear');gear.innerHTML='';
+ const chip=(ic,nm,sub,bad,tab)=>h('div',{class:'gchip'+(bad?' bad':''),onclick:()=>openShop(tab)},h('b',null,ic+' '+nm),sub);
+ gear.append(chip('🎣',gname('rod',S.rod),T('level')+' '+S.rod,false,'rod'),
+  chip('🪝',gname('hook',S.hook),T('level')+' '+S.hook+' · '+S.hookDur+'/'+maxDur(),S.hookDur<=0,'hook'),
+  chip('〰️',gname('line',S.line),T('level')+' '+S.line+' · '+S.lineDur+'/'+maxDur(),S.lineDur<=0,'line'),
+  chip('⚙️',S.winch?gname('winch',S.winch-1):T('winch0').split(' (')[0],S.winch?T('winchGen',S.winch):'—',false,'winch'));
+ const en=$('#enh');en.innerHTML='';en.append(h('span',null,T('enh')));
+ ENH.forEach((m,i)=>en.append(h('button',{class:G.enh===i?'on':'',onclick:()=>{G.enh=i;snd('ui');renderHUD()}},'x'+m,h('small',null,i?T('enhCost',fmt(ENH_COST[i])):'0'))));
+ $('#bShop').textContent='🛒 '+T('shop');$('#bTop').textContent='💎 '+T('topup');
+ const b=$('#btnCast');b.textContent=S.hookDur<=0?T('buyHook'):S.lineDur<=0?T('buyLine'):T('cast');b.disabled=!G.seated;
+ renderKhao();updateRoomInfo();renderChatPrev();
+}
+function fmtTime(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function updateRoomInfo(){
+ if(!G.room)return;const r=G.room;
+ const nm=r.type==='N'?T('roomN'):r.type==='V'?T('roomV'):(r.alliance?T('roomFV'):T('roomF'));
+ const cnt=r.type==='N'?T('players',G.seats.length,25):r.type==='V'?T('players',G.seats.length,25):T('players',G.seats.length,8);
+ $('#riL').innerHTML='<b>'+nm+'</b> · '+cnt+' · '+T('tiersRange',r.tiers[0]+1,r.tiers[r.tiers.length-1]+1);
+ const bits=[];
+ if(r.code)bits.push('<b style="color:#ffd45a">#'+r.code+'</b>');
+ if(r.sess.until!==Infinity)bits.push('⏱'+fmtTime(r.sess.until-now()));
+ if(r.sess.casts!==Infinity)bits.push('🎣'+r.sess.casts);
+ if(S.charm>0)bits.push('🍀'+S.charm);if(S.kits>0)bits.push('🔧'+S.kits);
+ if(r.khaoUntil>now())bits.push('🧧'+fmtTime(r.khaoUntil-now()));
+ ['pull','speed','luck'].forEach(t=>{if(buffOn(t))bits.push({pull:'⚡',speed:'🌀',luck:'💰'}[t]+fmtTime(S.buff.until-now()))});
+ const mine=G.me&&G.seats[G.me.seat];
+ if(mine&&mine.until>now())bits.push('🪑'+fmtTime(mine.until-now()));
+ $('#riR').innerHTML=bits.join(' · ');
+ const rr=$('#riR');rr.onclick=r.code?()=>openInvite():null;
+}
+function renderKhao(){
+ const k=$('#khao');k.innerHTML='';const r=G.room;if(!r)return;
+ if(r.type==='F'){
+  k.append(h('button',{onclick:khaoPrompt},T('khao')));
+  if(!r.alliance)k.append(h('button',{class:'alt',onclick:upgradePrompt},T('upVip').split(' (')[0].replace('⬆ ','⬆ ')));
+  k.append(h('button',{class:'alt',onclick:()=>openTopup()},'🤝 '+T('teamPack')));
+ }else if(r.type==='N'){
+  k.append(h('button',{class:'alt',onclick:()=>enterRoom('V')},'👑 '+T('tiersRange',4,7)));
+ }
+}
+function khaoPrompt(){
+ iap(T('khaoTitle'),'49.000đ',()=>{const r=G.room;if(!r)return;r.khaoUntil=now()+5*60000;coinRain();ticker(T('khaoAnn',T('you')));G.miners.slice(1).forEach(()=>{});toast(T('khaoAnn',T('you')),'good',null,4500);setTimeout(()=>pushChat(pick(G.miners.slice(1)),9),1200)},T('khaoDesc'));
+}
+function upgradePrompt(){
+ const r=G.room;if(!r||r.alliance)return;
+ openOverlay(box(T('upVip'),T('upVipDesc'),[
+  {label:S.vip?T('vipOn')+' → '+T('enter'):'100💎',cls:'gold',fn:()=>{if(S.vip||spend(0,100)){r.alliance=true;r.tiers=[3,4,5,6];spawnField();updateRoomInfo();renderHUD();toast(T('upDone'),'good');ticker(T('upDone'))}}},
+  {label:T('starter')+' (DEMO)',cls:'green',fn:()=>openSheet('shop',buildShop,SHOP_TABS,'special')},
+  {label:T('cancel'),cls:'gray'}]));
+}
+function openInvite(){
+ const code=G.room.code;const url=location.href.split('#')[0]+'#room='+code;const txt=T('inviteText',code);
+ const open=(u)=>{window.open(u,'_blank')};
+ const copy=()=>{try{navigator.clipboard.writeText(txt+' '+url)}catch(e){}toast(T('copied'),'good')};
+ openSheet(()=>T('invite')+' · '+code,body=>{
+  body.append(h('div',{class:'big',style:'text-align:center;letter-spacing:6px'},code),h('p',{class:'muted',style:'text-align:center'},txt));
+  const row=h('div',{class:'rowx'});
+  row.append(h('button',{class:'btn',onclick:()=>{if(navigator.share)navigator.share({text:txt,url}).catch(()=>{});else{copy()}}},'Zalo'),
+   h('button',{class:'btn',onclick:()=>open('fb-messenger://share/?link='+encodeURIComponent(url))},'Messenger'),
+   h('button',{class:'btn',onclick:()=>open('sms:&body='+encodeURIComponent(txt+' '+url))},'iMessage'),
+   h('button',{class:'btn gray',onclick:copy},'🔗 Link'));
+  body.append(row);
+ });
+}
+
+/* ====== chat ====== */
+G.chatFilter='all';G.autoTr=true;
+function pushChat(m,p){if(!m||S.blocked.includes(m.name))return;G.chat.push({name:m.name,lang:m.lang,p});if(G.chat.length>80)G.chat.shift();renderChatPrev();if(SH&&SH.key==='chatTitle')updateChatMsgs()}
+function msgText(c){
+ if(c.me)return c.text;
+ const same=LI[c.lang]===LI[LANG];
+ if(G.autoTr&&!same)return PH[c.p][LI[LANG]]+' ['+T('translated')+']';
+ return PH[c.p][LI[c.lang]];
+}
+function visibleChat(){return G.chat.filter(c=>!S.blocked.includes(c.name)&&(G.chatFilter==='all'||c.me||LI[c.lang]===LI[LANG]))}
+function renderChatPrev(){
+ const p=$('#chatprev');if(!p)return;p.innerHTML='';
+ visibleChat().slice(-2).forEach(c=>p.append(h('div',null,h('b',null,(c.me?T('you'):c.name)+': '),msgText(c))));
+}
+function updateChatMsgs(){
+ const box_=$('#chatMsgs');if(!box_)return;box_.innerHTML='';
+ visibleChat().forEach(c=>{
+  const nm=h('b',{onclick:()=>{if(!c.me)openProfile(c.name)}},c.me?T('you'):c.name);
+  box_.append(h('div',{class:'msg'+(c.me?' me':'')},nm,' ',msgText(c),h('i',null,(c.lang||'').toUpperCase())));
+ });
+ box_.scrollTop=box_.scrollHeight;
+}
+function openChat(){
+ openSheet('chatTitle',body=>{
+  const f=h('div',{class:'rowx',style:'margin:2px 0'});
+  const bAll=h('button',{class:'btn sm '+(G.chatFilter==='all'?'':'gray'),onclick:()=>{G.chatFilter='all';renderSheet()}},T('fAll'));
+  const bMine=h('button',{class:'btn sm '+(G.chatFilter==='mine'?'':'gray'),onclick:()=>{G.chatFilter='mine';renderSheet()}},T('fMine'));
+  const bTr=h('button',{class:'btn sm '+(G.autoTr?'green':'gray'),onclick:()=>{G.autoTr=!G.autoTr;renderSheet()}},T('autoTr',G.autoTr?T('on'):T('off')));
+  f.append(bAll,bMine,bTr);
+  const inp=h('input',{type:'text',placeholder:T('typeMsg'),maxlength:'120',id:'chatIn'});
+  const sendIt=()=>{let v=inp.value.trim();if(!v)return;v=v.replace(BADWORDS,'***');G.chat.push({name:T('you'),lang:LANG,text:v,me:true});inp.value='';updateChatMsgs();renderChatPrev();
+   if(G.miners.length>1)setTimeout(()=>pushChat(pick(G.miners.slice(1)),Math.random()<.5?9:pick([0,4,10])),1500+Math.random()*1500)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')sendIt()});
+  body.append(f,h('div',{class:'muted'},T('daysLeft')),h('div',{class:'msgs',id:'chatMsgs'}),h('div',{class:'chatin'},inp,h('button',{class:'btn',onclick:sendIt},T('send'))));
+  updateChatMsgs();
+ });
+}
+function openProfile(name){
+ const bot=G.miners.find(m=>m.name===name);const bl=S.blocked.includes(name);
+ openOverlay(box('👤 '+name+(bot?' ('+bot.lang.toUpperCase()+')':''),T('rewardsNote'),[
+  {label:'🚩 '+T('report'),cls:'red',fn:()=>reportMenu(name)},
+  {label:'🚫 '+T('block'),cls:'gray',fn:()=>{if(!S.blocked.includes(name))S.blocked.push(name);save();renderChatPrev();if(SH&&SH.key==='chatTitle')updateChatMsgs();toast(T('blocked',name),'warn')}},
+  {label:'🎁 '+T('gift'),cls:'gold',fn:()=>giftMenu(name)},{label:T('close'),cls:'gray'}]));
+}
+function reportMenu(name){
+ const rs=['rSpam','rAbuse','rCheat'];
+ openOverlay(box('🚩 '+T('report')+' · '+name,T('reportWhy'),rs.map(k=>({label:T(k),cls:'red',fn:()=>toast(T('reported',name),'good')})).concat([{label:T('cancel'),cls:'gray'}])));
+}
+function giftMenu(name){
+ dailyReset();const cap=giftCap();
+ if(rankIdx()<1){openOverlay(box('🎁 '+T('giftTitle',name),T('giftRank'),[{label:T('close'),cls:'gray'}]));return}
+ const items=[];
+ [['hook',HOOK_P],['line',LINE_P]].forEach(([k,P])=>{for(let l=1;l<=3;l++){const fee=Math.round(P[l]*.15);items.push({label:T('giftItem',T(k),l)+' · '+T('fee')+' '+fmt(fee),cls:'',fn:()=>{
+   if(S.giftToday>=cap){toast(T('giftLimit'),'warn');return}
+   if(Math.random()<.0){}
+   if(!spend(fee,0))return;S.giftToday++;save();toast(T('giftSent',T('giftItem',T(k),l),name,fmt(fee)),'good');setTimeout(()=>{const bm=G.miners.find(m=>m.name===name);if(bm)pushChat(bm,9)},1200);renderHUD()}})}});
+ items.push({label:T('close'),cls:'gray'});
+ openOverlay(box('🎁 '+T('giftTitle',name),T('giftRule',S.giftToday,cap)+' · '+T('giftLocked'),items));
+}
+
+/* ====== seat panel / pick ====== */
+function showPick(){
+ G.pickLeft=5;G.pickActive=true;
+ const t=h('h3',{id:'pickT'},T('pickTitle',5));
+ const goldB={label:'👑 '+T('pickGold'),cls:'gold',keep:true,fn:()=>choose('gold')},silB={label:'🥈 '+T('pickSilver'),cls:'',keep:true,fn:()=>choose('silver')},rndB={label:'🎲 '+T('pickRandom'),cls:'green',keep:true,fn:()=>choose('random')};
+ const b=h('div',{class:'box'},t,h('div',{class:'btns',style:'flex-direction:column'},[goldB,silB,rndB].map(x=>h('button',{class:'btn '+x.cls,style:'width:100%',onclick:x.fn},x.label))));
+ openOverlay(b,true);
+}
+function choose(c){
+ if(G.seated)return;
+ const price=c==='gold'?GOLD_LAD[0]:c==='silver'?SILV_LAD[0]:0;
+ if(price&&S.xu<price){closeOverlay();needXu('gold');setTimeout(()=>{if(!G.seated&&!$('#overlay').classList.contains('hidden')){}},0);G.pickLeft=Math.max(G.pickLeft,3);return}
+ if(price){S.xu-=price;save()}
+ closeOverlay();assignSeats(c);renderHUD();
+}
+function openSeats(){
+ if(!G.seated)return;
+ openSheet('seatFight',body=>{
+  body.append(h('div',{class:'hint'},T('shieldPrompt')));
+  const mine=G.seats[G.me.seat];
+  G.seats.forEach((s,i)=>{
+   if(s.type==='edge')return;const price=seatPriceFor(i);const isMe=s.owner.isMe;
+   body.append(h('div',{class:'it'+(isMe?' eq':'')},h('div',{class:'ic'},s.type==='gold'?'👑':'🥈'),
+    h('div',{class:'tx'},h('b',null,seatName(s.type)+' #'+(i+1)+' · '+T('seatAngle',sweepDeg(s))),h('span',null,T('seatHolder',isMe?T('you'):s.owner.name)+(s.until>now()?' · ⏱'+fmtTime(s.until-now()):'')+(s.type==='gold'?' · -30% reel':''))),
+    h('div',{class:'bs'},isMe?h('span',{class:'tag'},T('using')):h('button',{class:'btn gold',onclick:()=>takeSeat(i)},T('seatFight'),h('br'),fmt(price)+' xu'))));
+  });
+  body.append(h('div',{class:'sec'},'🛡 '+T('shield')),h('div',{class:'it'},h('div',{class:'ic'},'🛡'),h('div',{class:'tx'},h('b',null,T('shield')),h('span',null,shieldOn()?'⏱'+fmtTime(S.shieldUntil-now()):T('shieldD'))),h('div',{class:'bs'},h('button',{class:'btn',onclick:()=>buyShield()},'20💎'))));
+ },null);
+ SH.key='seatFight';
+}
+function buyShield(){if(spend(0,20)){S.shieldUntil=Math.max(now(),S.shieldUntil)+15*60000;save();toast('🛡 '+T('bought',T('shield')),'good');if(SH)renderSheet(true);renderHUD();return true}return false}
+function takeSeat(i){
+ const s=G.seats[i],price=seatPriceFor(i);
+ if(S.xu<price){closeSheet();needXu(price>=35000?'gold':null);return}
+ const mi=G.me.seat;const my=G.seats[mi];
+ if(my.paid>0){const rf=Math.round(my.paid*.5);S.xu+=rf;toast(T('seatRefund',fmt(rf)),'good')}
+ S.xu-=price;const holderBid=s.bidIdx;
+ seatSwap(mi,i);
+ const ns=G.seats[i];ns.paid=price;ns.until=now()+15*60000;ns.bidIdx=holderBid+1;
+ const os=G.seats[mi];os.paid=0;os.until=0;os.bidIdx=-1;
+ save();toast(T('seatTaken',seatName(ns.type)),'good');ticker(T('seatTaken',seatName(ns.type)).replace(T('you'),'')+' ('+T('you')+')');
+ if(SH)renderSheet(true);renderHUD();
+}
+function resolveSteal(){
+ const st=G.steal;G.steal=null;closeOverlay();if(!st||!G.room)return;
+ if(shieldOn()){toast('🛡 '+T('shieldOn',st.bot.name),'good');return}
+ const mi=G.me.seat,my=G.seats[mi];if(my.type==='edge')return;
+ if(my.paid>0){const rf=Math.round(my.paid*.5);S.xu+=rf;toast(T('seatRefund',fmt(rf)),'good')}
+ const bi=st.bot.seat;const bidIdx=my.bidIdx;
+ seatSwap(mi,bi);
+ const bs=G.seats[mi];bs.paid=st.price;bs.until=now()+15*60000;bs.bidIdx=bidIdx+1;
+ const ms=G.seats[bi];ms.paid=0;ms.until=0;ms.bidIdx=-1;
+ toast(T('seatLost',st.bot.name),'bad');save();renderHUD();
+}
+function startSteal(){
+ const my=G.seats[G.me.seat];const cands=G.miners.filter(m=>!m.isMe&&G.seats[m.seat].type!=='gold');if(!cands.length)return;
+ const bot=pick(cands);const lad=my.type==='gold'?GOLD_LAD:SILV_LAD;const price=lad[Math.min(lad.length-1,my.bidIdx+1)];
+ if(shieldOn()){toast('🛡 '+T('shieldOn',bot.name),'good');return}
+ G.steal={bot,price,until:now()+6500};
+ const left=h('span',null,'6');
+ openOverlay(box(T('stealWarn',bot.name),T('shieldPrompt')+' ('+fmt(price)+' xu)',[
+  {label:T('shieldBtn'),cls:'gold',keep:true,fn:()=>{if(buyShield()){G.steal=null;closeOverlay()}}},
+  {label:T('vipNow'),cls:'green',keep:true,fn:()=>{openSheet('shop',buildShop,SHOP_TABS,'special')}},
+  {label:T('ignore'),cls:'gray',keep:true,fn:()=>{}}],h('div',{class:'big',id:'stealCnt'},'6')),true);
+}
+function famPrompt(){
+ openOverlay(box('⏳ '+T('roomF'),T('famNear'),[
+  {label:T('extend'),cls:'gold',fn:()=>{if(spend(0,50)){G.room.sess.until+=60*60000;if(G.room.sess.casts!==Infinity)G.room.sess.casts+=30;G.famWarned=false;renderHUD()}}},
+  {label:T('starter')+' (DEMO)',cls:'green',fn:()=>openSheet('shop',buildShop,SHOP_TABS,'special')},
+  {label:T('close'),cls:'gray'}]));
+}
+
+/* ====== shop ====== */
+const SHOP_TABS=[['rod','tabRod'],['hook','tabHook'],['line','tabLine'],['winch','tabWinch'],['special','tabSpecial']];
+function openShop(tab){openSheet('shop',buildShop,SHOP_TABS,tab||'rod')}
+function row(ic,name,desc,btns,eq){return h('div',{class:'it'+(eq?' eq':'')},h('div',{class:'ic'},ic),h('div',{class:'tx'},h('b',null,name),h('span',null,desc)),h('div',{class:'bs'},btns))}
+const priceTxt=p=>p?fmt(p)+' xu':T('free');
+function buildShop(body,tab){
+ body.append(h('div',{class:'muted',style:'margin-bottom:6px'},'🪙 '+fmt(S.xu)+'  ·  💎 '+fmt(S.dia)+'  ·  '+T('dem2')));
+ const done=()=>{save();renderHUD();renderSheet(true)};
+ if(tab==='rod'){
+  for(let i=0;i<8;i++){const owned=i<=S.rod,eq=i===S.rod;
+   body.append(row('🎣',gname('rod',i)+' · '+T('level')+' '+i,T('rodDesc',Math.max(1,i-1))+(i<2?'':''),
+    [eq?h('span',{class:'tag'},T('using')):owned?h('span',{class:'tag'},T('owned')):h('button',{class:'btn gold',onclick:()=>{if(spend(ROD_P[i],0)){S.rod=i;toast(T('bought',gname('rod',i)),'good');done()}}},priceTxt(ROD_P[i]))],eq))}
+ }else if(tab==='hook'||tab==='line'){
+  const P=tab==='hook'?HOOK_P:LINE_P,cur=tab==='hook'?S.hook:S.line,dk=tab==='hook'?'hookDur':'lineDur';
+  for(let i=0;i<8;i++){const eq=cur===i;
+   const btns=[];
+   if(eq&&S[dk]>=maxDur())btns.push(h('span',{class:'tag'},T('using')));
+   else btns.push(h('button',{class:'btn gold',onclick:()=>{if(spend(P[i],0)){S[tab]=i;S[dk]=maxDur();toast(T('bought',gname(tab,i)),'good');done()}}},(eq?T('rebuy'):cur>i?T('swap'):T('buy'))+' · '+(P[i]?fmt(P[i]):T('free'))));
+   if(i===1&&S.adPts>=3)btns.push(h('button',{class:'btn green sm',onclick:()=>{if(cur>1){toast(T('haveBetter'),'warn');return}S.adPts-=3;S[tab]=1;S[dk]=maxDur();toast(T('bought',gname(tab,1)),'good');done()}},'📺 '+T(tab==='hook'?'redeemHook':'redeemLine')));
+   body.append(row(tab==='hook'?'🪝':'〰️',gname(tab,i)+' · '+T('level')+' '+i,(tab==='hook'?T('hookDesc'):T('lineDesc'))+(eq?'  ·  '+T('durab',S[dk],maxDur()):''),btns,eq))}
+ }else if(tab==='winch'){
+  body.append(row('⚙️',T('winch0'),'',[S.winch===0?h('span',{class:'tag'},T('using')):h('span',{class:'tag'},T('owned'))],S.winch===0));
+  for(let i=1;i<=14;i++){const owned=i<=S.winch,eq=i===S.winch;
+   body.append(row('⚙️',gname('winch',i-1)+' · '+T('winchGen',i),T('winchDesc',6*i,(0.7*i).toFixed(1)),[eq?h('span',{class:'tag'},T('using')):owned?h('span',{class:'tag'},T('owned')):h('button',{class:'btn gold',onclick:()=>{if(spend(WINCH_P[i-1],0)){S.winch=i;toast(T('bought',gname('winch',i-1)),'good');done()}}},fmt(WINCH_P[i-1])+' xu')],eq))}
+ }else{
+  dailyReset();
+  body.append(h('div',{class:'hint'},'⚠ '+T('demoBuy')+' · '+T('dem2')));
+  const two=(xu,dia,fn)=>[h('button',{class:'btn gold',onclick:()=>{if(spend(xu,0)){fn();done()}}},fmt(xu)+' xu'),h('button',{class:'btn',onclick:()=>{if(spend(0,dia)){fn();done()}}},dia+'💎')];
+  body.append(row('🍀',T('charm'),T('charmD',S.charm),two(15000,20,()=>{S.charm+=10;toast(T('bought',T('charm')),'good')})));
+  body.append(row('🔧',T('kit'),T('kitD',S.kits),two(12000,16,()=>{S.kits++;toast(T('bought',T('kit')),'good')})));
+  body.append(row('🎫',T('vipTicket'),T('tickets',S.tickets)+(S.vip?' · '+T('vipOn'):''),two(50000,50,()=>{S.tickets++;toast(T('bought',T('vipTicket')),'good')})));
+  body.append(row('🛡',T('shield'),T('shieldD')+(shieldOn()?' · ⏱'+fmtTime(S.shieldUntil-now()):''),[h('button',{class:'btn',onclick:()=>{if(buyShield())done()}},'20💎')]));
+  body.append(row('🪪',T('roomCard'),T('roomCardD')+(S.roomCardUntil>now()?' · ⏱'+fmtTime(S.roomCardUntil-now()):''),[h('button',{class:'btn',onclick:()=>{if(spend(0,150)){S.roomCardUntil=now()+24*3600000;toast(T('bought',T('roomCard')),'good');done()}}},'150💎')]));
+  body.append(h('div',{class:'sec'},'📺 '+T('adPts',S.adsToday,S.adPts)));
+  const adBtns=[];
+  if(S.noAds)adBtns.push(h('button',{class:'btn green',onclick:()=>{const r=8-S.adsToday;if(r<=0){toast(T('adLimit'),'warn');return}S.adsToday=8;S.adPts+=r;toast(T('noAdsAuto'),'good');done()}},T('claimDaily')));
+  else adBtns.push(h('button',{class:'btn green',onclick:()=>{if(S.adsToday>=8){toast(T('adLimit'),'warn');return}watchAd(()=>{S.adsToday++;S.adPts++;save();renderHUD();if(SH)renderSheet(true)})}},T('watchAd')));
+  body.append(row('📺',T('adTitle'),T('adPts',S.adsToday,S.adPts),adBtns));
+  body.append(row('📣',T('share',S.shareToday),'',[h('button',{class:'btn',onclick:()=>{if(S.shareToday>=3){toast(T('adLimit'),'warn');return}try{if(navigator.share)navigator.share({title:T('appName'),url:location.href.split('#')[0]}).catch(()=>{})}catch(e){}S.shareToday++;S.xu+=3000;toast(T('shared'),'good');done()}},'+3.000')]));
+  const ref=h('input',{type:'text',placeholder:'MOIBAN',style:'width:90px;height:30px;border-radius:8px;border:1px solid #5a68b8;background:#0a0f33;color:#fff;padding:0 6px;text-transform:uppercase'});
+  body.append(row('🔗',T('refCode'),'',[ref,h('button',{class:'btn sm',onclick:()=>{if(!S.refUsed&&ref.value.trim().toUpperCase()==='MOIBAN'){S.refUsed=true;S.rod=Math.max(S.rod,3);toast(T('refOk'),'good');done()}else toast(T('refBad'),'bad')}},'OK')]));
+  body.append(h('div',{class:'sec'},'💳 IAP · '+T('demoLbl')));
+  body.append(row('🌟',T('starter'),T('starterD'),[S.vip?h('span',{class:'tag'},T('owns')):h('button',{class:'btn green',onclick:()=>iap(T('starter'),'49.000đ',applyStarter,T('starterD'))},'49.000đ')]));
+  body.append(row('🚫',T('noAds'),T('noAdsD'),[S.noAds?h('span',{class:'tag'},T('owns')):h('button',{class:'btn green',onclick:()=>iap(T('noAds'),'59.000đ',()=>{S.noAds=true},T('noAdsD'))},'59.000đ')]));
+  body.append(row('🌌',T('bpass'),T('bpassD'),[S.bp?h('span',{class:'tag'},T('owns')):h('button',{class:'btn green',onclick:()=>iap(T('bpass'),'79.000đ'+T('perMonth'),()=>{S.bp=true},T('bpassD'))},'79.000đ'+T('perMonth'))]));
+  body.append(h('div',{class:'sec'},'🔄 '+T('xuShort')));
+  body.append(row('🪙',T('packXuS'),T('packXuSD'),[h('button',{class:'btn green',onclick:()=>iap(T('packXuS'),'22.000đ',()=>{S.xu+=50000},T('packXuSD'))},'22.000đ')]));
+ }
+}
+function applyStarter(){S.vip=true;S.rod=Math.max(S.rod,3);S.dia+=1000}
+function openTopup(){
+ openSheet('topup',body=>{
+  body.append(h('div',{class:'hint'},'⚠ '+T('demoBuy')));
+  const pk=(ic,name,desc,price,fn)=>row(ic,name,desc,[h('button',{class:'btn green',onclick:()=>iap(name,price,fn,desc)},price)]);
+  const inFam=G.room&&G.room.type==='F';
+  const team=[pk('🤝',T('teamPack'),T('teamPackDesc'),'25.000đ',()=>{S.rod=Math.max(S.rod,3);S.line=Math.max(S.line,3);S.lineDur=maxDur()}),
+   pk('🤝',T('teamPack2'),T('teamPack2D'),'49.000đ',()=>{S.rod=Math.max(S.rod,3);S.line=Math.max(S.line,3);S.hook=Math.max(S.hook,3);S.lineDur=S.hookDur=maxDur();S.charm+=30})];
+  if(inFam)body.append(...team);
+  body.append(pk('🪙',T('packXuS'),T('packXuSD'),'22.000đ',()=>{S.xu+=50000}),pk('🪙',T('packXuM'),T('packXuMD'),'25.000đ',()=>{S.xu+=60000;S.dia+=5}),
+   pk('💎',T('packDia'),T('packDiaD'),'99.000đ',()=>{S.dia+=150}),
+   pk('🌟',T('starter'),T('starterD'),'49.000đ',applyStarter),
+   pk('🧧',T('packLuck'),T('khaoDesc'),'49.000đ',()=>{if(G.room){G.room.khaoUntil=now()+5*60000;coinRain();ticker(T('khaoAnn',T('you')))}else{S.charm+=10}}));
+  if(!inFam)body.append(...team);
+  body.append(pk('🚫',T('noAds'),T('noAdsD'),'59.000đ',()=>{S.noAds=true}),pk('🌌',T('bpass'),T('bpassD'),'79.000đ'+T('perMonth'),()=>{S.bp=true}));
+ });
+}
+
+/* ====== notebook / reactor ====== */
+function openNotebook(){
+ openSheet('notebook',body=>{
+  const bonus=nbMiles();
+  body.append(h('div',{class:'hint'},T('nbTitle')),h('div',{class:'sec'},T('nbBonus',bonus,bonus)));
+  const g=h('div',{class:'grid7'});
+  for(let t=0;t<7;t++){const c=S.nb[t];const next=MILES.find(m=>c<m);const prev=[0,...MILES].filter(m=>m<=c).pop();
+   g.append(h('div',{class:'nbc'},h('b',null,TA('cel',t)),T('nbCount',c,next||T('nbMax')),h('div',{class:'bar'},h('i',{style:'width:'+(next?Math.round((c-prev)/(next-prev)*100):100)+'%'}))));}
+  body.append(g);
+ });
+}
+const BUFFS={pull:'buffPull',speed:'buffSpeed',luck:'buffLuck'};
+function openReactor(){
+ openSheet('reactor',body=>{
+  body.append(h('div',{class:'hint'},T('reacDesc')));
+  if(S.buff.until>now())body.append(h('div',{class:'sec'},T('buffActive',T(BUFFS[S.buff.t]),fmtTime(S.buff.until-now()))));
+  for(let t=0;t<7;t++){const n=S.cores[t];
+   const btns=h('div',{class:'bs'},Object.keys(BUFFS).map(k=>h('button',{class:'btn sm '+(n>=3?'':'gray'),onclick:()=>{if(S.cores[t]<3){toast(T('noCores'),'bad');return}S.cores[t]-=3;S.buff={t:k,until:Math.max(now(),S.buff.t===k?S.buff.until:0)+(120+30*t)*1000};save();toast('⚛ '+T(BUFFS[k]),'good');renderSheet(true);renderHUD()}},T(BUFFS[k]).split(' ')[0]+' '+T('burn',t+1).replace(/\(.*\)/,'').trim())));
+   body.append(h('div',{class:'it'},h('div',{class:'ic'},'🔮'),h('div',{class:'tx'},h('b',null,TA('cel',t)),h('span',null,T('coresHave',n)+' · '+T('burn',t+1))),btns,
+    h('button',{class:'btn sm gray',onclick:()=>{if(S.cores[t]<1){toast(T('noCores'),'bad');return}S.cores[t]--;S.dia+=t+1;save();toast('+'+(t+1)+'💎','good');renderSheet(true);renderHUD()}},T('sell',t+1))));
+  }
+  body.append(h('div',{class:'muted',style:'margin-top:6px'},'🏪 '+T('market')));
+ });
+}
+function openGuide(){
+ openSheet('guideTitle',body=>{['guide1','guide2','guide3','guide4','guide5','guide6'].forEach(k=>body.append(h('div',{class:'hint',style:'color:#d8e2ff;background:#121a4a;border-color:#2b3780'},T(k))));body.append(h('div',{class:'muted'},T('dem2')))});
+}
+function openSettings(){
+ openSheet('settings',body=>{
+  body.append(row('🔊',T('settingsSound'),'',[h('button',{class:'btn '+(S.sound?'green':'gray'),onclick:()=>{S.sound=!S.sound;save();renderSheet(true)}},S.sound?T('on'):T('off'))]));
+  body.append(row('🚫',T('unblockAll'),S.blocked.join(', '),[h('button',{class:'btn gray',onclick:()=>{S.blocked=[];save();renderSheet(true);renderChatPrev()}},'OK')]));
+  body.append(row('🗑',T('reset'),'',[h('button',{class:'btn red',onclick:()=>{if(confirm(T('resetAsk'))){localStorage.removeItem(SKEY);location.reload()}}},'OK')]));
+ });
+}
+function openLang(){
+ openOverlay(box('🌐',null,LANGS.map(([c,n])=>({label:(c===LANG?'✓ ':'')+n,cls:c===LANG?'gold':'gray',fn:()=>setLang(c)}))));
+}
+function setLang(l){
+ LANG=l;S.lang=l;save();document.documentElement.lang=l;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+ if(G.screen==='lobby')renderLobby();else{G.miners.length&&(G.me.name=T('you'));renderHUD()}
+ if(SH&&SH.key!=='chatTitle')renderSheet(true);else if(SH)openChat();
+ renderChatPrev();renderHUD();
+}
+
+/* ====== lobby / rooms ====== */
+function renderLobby(){
+ const L=$('#lobby');L.innerHTML='';dailyReset();
+ L.append(h('div',{class:'lb-top'},h('div',{class:'logo'},h('b',null,T('appName')),h('small',null,'COSMIC STAR GRABBER')),h('div',{style:'display:flex;gap:6px'},h('button',{class:'ibtn',onclick:openLang},'🌐'),h('button',{class:'ibtn',onclick:openSettings},'⚙️'))));
+ L.append(h('div',{class:'rowx'},h('div',{class:'chip xu'},'🪙 '+fmt(S.xu)),h('div',{class:'chip dia'},'💎 '+fmt(S.dia)),h('div',{class:'chip rk'},rankLabel()),S.vip?h('div',{class:'chip',style:'color:#ffd45a'},'👑 VIP'):null));
+ L.append(h('div',{class:'rcard'},h('h3',null,'🌍 '+T('roomN')),h('p',null,T('descN')),h('p',null,T('players',15,25)+' · '+T('tiersRange',1,3)),h('div',{class:'rowx'},h('button',{class:'btn green',id:'playN',onclick:()=>enterRoom('N')},'▶ '+T('play')))));
+ L.append(h('div',{class:'rcard vip'},h('h3',null,'👑 '+T('roomV')),h('p',null,T('descV')),h('p',null,S.vip?T('vipOn'):T('tickets',S.tickets)),h('div',{class:'rowx'},h('button',{class:'btn gold',id:'playV',onclick:()=>enterRoom('V')},'▶ '+T('play')),h('button',{class:'btn gray',onclick:()=>openShop('special')},'🎫 '+T('buyTicket')))));
+ const ci=h('input',{type:'text',inputmode:'numeric',maxlength:'6',placeholder:T('code6'),id:'joinCode'});
+ L.append(h('div',{class:'rcard fam'},h('h3',null,'🏠 '+T('roomF')),h('p',null,T('descF')),h('div',{class:'rowx'},h('button',{class:'btn gold',id:'playF',onclick:()=>enterRoom('F')},'➕ '+T('create'))),
+  h('div',{class:'codein'},ci,h('button',{class:'btn',id:'joinBtn',onclick:()=>joinFamily(ci.value)},T('join')))));
+ L.append(h('div',{class:'rowx'},h('button',{class:'btn',onclick:()=>openShop('rod')},'🛒 '+T('shop')),h('button',{class:'btn gold',onclick:()=>openTopup()},'💎 '+T('topup')),h('button',{class:'btn gray',onclick:openNotebook},'📖 '+T('notebookS')),h('button',{class:'btn gray',onclick:openReactor},'⚛️ '+T('reactorS')),h('button',{class:'btn gray',onclick:openGuide},'❓ '+T('guideBtn'))));
+ L.append(h('div',{class:'muted',style:'text-align:center;margin-top:8px'},'⚠ '+T('dem2')));
+}
+function enterRoom(type){
+ if(G.screen==='room'&&G.room){leaveRoom(true)}
+ if(type==='N'){startRoom('N');prefillChat();return}
+ if(type==='V'){
+  const go=(sess)=>{startRoom('V',{sess});toast(T('vipEntered'),'good');prefillChat()};
+  if(S.vip){go({until:Infinity,casts:Infinity});return}
+  if(S.tickets>0){openOverlay(box('🎫 '+T('roomV'),T('tickets',S.tickets),[{label:T('useTicket'),cls:'gold',fn:()=>{S.tickets--;save();toast(T('ticketUsed'),'good');go({until:now()+3600000,casts:20})}},{label:T('cancel'),cls:'gray'}]));return}
+  openOverlay(box('👑 '+T('roomV'),T('needVipRoom'),[
+   {label:T('buyTicket')+' (xu)',cls:'gold',fn:()=>{if(spend(50000,0)){S.tickets++;save();toast(T('bought',T('vipTicket')),'good');renderLobby();enterRoom('V')}else needXu()}},
+   {label:'50💎',cls:'',fn:()=>{if(spend(0,50)){S.tickets++;save();renderLobby();enterRoom('V')}}},
+   {label:T('starter')+' (DEMO)',cls:'green',fn:()=>openShop('special')},{label:T('close'),cls:'gray'}]));
+  return;
+ }
+ if(type==='F'){
+  const code=String(ri(100000,999999));
+  if(S.roomCardUntil>now()){startRoom('F',{code,sess:{until:S.roomCardUntil,casts:Infinity}});prefillChat();return}
+  if(S.xu<50000){needXu('fam');return}
+  openOverlay(box('🏠 '+T('roomF'),T('descF'),[{label:T('create'),cls:'gold',fn:()=>{if(!spend(50000,0))return;startRoom('F',{code,sess:{until:now()+3600000,casts:30}});prefillChat()}},{label:T('cancel'),cls:'gray'}]));
+ }
+}
+function joinFamily(code){
+ code=String(code||'').trim();if(!/^\d{6}$/.test(code)){toast(T('badCode'),'bad');return}
+ startRoom('F',{code,guest:true,sess:{until:now()+3600000,casts:Infinity}});prefillChat();toast(T('joined',code),'good');
+}
+function prefillChat(){const bs=G.miners.slice(1);for(let i=0;i<3&&bs.length;i++)pushChat(pick(bs),pick([0,1,2,4,6,7,10]));renderChatPrev()}
+function leaveRoom(silent){
+ G.room=null;G.screen='lobby';G.seated=false;G.steal=null;closeOverlay();closeSheet();
+ ['top','bot','dock','khao'].forEach(id=>$('#'+id).classList.add('hidden'));$('#lobby').classList.remove('hidden');
+ if(!silent){renderLobby();}resize();
+}
+function endSession(){toast(T('sessEnd'),'warn');leaveRoom();}
+
+/* ====== casting ====== */
+function castMe(){
+ if(G.screen!=='room'||!G.seated||!G.room)return;
+ const m=G.me;if(m.state!=='swing')return;
+ if(!$('#overlay').classList.contains('hidden')||!$('#sheetWrap').classList.contains('hidden'))return;
+ if(G.room.sess.casts<=0){endSession();return}
+ if(S.hookDur<=0){toast(T('buyHook'),'bad');openShop('hook');return}
+ if(S.lineDur<=0){toast(T('buyLine'),'bad');openShop('line');return}
+ const cost=ENH_COST[G.enh];if(S.xu<cost){needXu();return}
+ S.xu-=cost;m.enh=G.enh;m.charmOn=S.charm>0;if(m.charmOn)S.charm--;G.enh=0;S.casts++;
+ if(G.room.sess.casts!==Infinity)G.room.sess.casts--;
+ m.dx=Math.sin(m.ang);m.dy=Math.cos(m.ang);m.len=0;m.state='out';m.obj=null;m.plan=null;snd('cast');save();renderHUD();
+}
+
+/* ====== input ====== */
+cv.addEventListener('pointerdown',e=>{
+ if(G.screen!=='room'||!G.seated)return;
+ const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/SC,y=(e.clientY-r.top)/SC;
+ for(let i=0;i<G.seats.length;i++){const s=G.seats[i];if(!s.owner||s.owner.isMe)continue;if(Math.abs(x-s.x)<11&&Math.abs(y-s.y)<20){openProfile(s.owner.name);return}}
+ if(y>FT-10)castMe();
+});
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&G.screen==='room'){e.preventDefault();castMe()}});
+$('#btnCast').onclick=()=>castMe();
+$('#bShop').onclick=()=>openShop('rod');$('#bTop').onclick=()=>openTopup();
+$('#bBack').onclick=()=>leaveRoom();$('#bGlobe').onclick=openLang;
+$('#dSeat').onclick=openSeats;$('#dNote').onclick=openNotebook;$('#dReact').onclick=openReactor;$('#dChat').onclick=openChat;
+$('#chatprev').onclick=openChat;
+$('#cXu').onclick=()=>openTopup();$('#cDia').onclick=()=>openTopup();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300)e.preventDefault();lastTouch=n},{passive:false});
+
+/* ====== main loop ====== */
+let lastTs=performance.now(),infoT=0;
+function frame(ts){
+ const dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;G.t+=dt;
+ try{
+ ctx.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ drawBG(G.t);
+ if(G.screen==='room'&&G.room){
+  drawBands();
+  const n=now();
+  // respawn
+  G.respawn=G.respawn.filter(r=>{if(r.at<=n){placeObj(r.kind,r.t,r.band);return false}return true});
+  if(G.pickActive&&!G.seated){G.pickLeft-=dt;const el=$('#pickT');if(el)el.textContent=T('pickTitle',Math.max(0,Math.ceil(G.pickLeft)));if(G.pickLeft<=0){closeOverlay();assignSeats('random');renderHUD()}}
+  if(G.seated){
+   G.miners.forEach(m=>updMiner(m,dt));
+   for(const o of G.objs){if(o.fade>0)o.fade=Math.max(0,o.fade-dt)}
+   // seat rent
+   const my=G.seats[G.me.seat];
+   if(my.until&&my.until<n&&my.type!=='edge'){const edges=G.seats.map((s,i)=>i).filter(i=>G.seats[i].type==='edge');if(edges.length){seatSwap(G.me.seat,pick(edges));G.seats.forEach(s=>{if(s.owner.isMe){s.paid=0;s.until=0;s.bidIdx=-1}});toast(T('seatTimeUp'),'warn');renderHUD()}}
+   // steal
+   if(G.steal){const left=Math.max(0,Math.ceil((G.steal.until-n)/1000));const c=$('#stealCnt');if(c)c.textContent=left;if(n>=G.steal.until)resolveSteal()}
+   else if(my.type!=='edge'&&$('#overlay').classList.contains('hidden')){G.stealT-=dt;if(G.stealT<=0){G.stealT=rnd(50,95);startSteal()}}
+   // session
+   const se=G.room.sess;
+   if(se.until!==Infinity&&n>=se.until){endSession()}
+   else if(G.room&&se.casts<=0&&G.me.state==='swing'){endSession()}
+   else if(G.room&&G.room.type==='F'&&!G.room.guest&&!G.famWarned&&(se.until-n<5*60000||se.casts<=3)&&se.until!==S.roomCardUntil){G.famWarned=true;if($('#overlay').classList.contains('hidden'))famPrompt()}
+   // bot chat
+   if(G.room){G.botChatT-=dt;if(G.botChatT<=0){G.botChatT=rnd(8,16);const bs=G.miners.slice(1);const b=pick(bs);if(b)pushChat(b,pick([0,1,2,3,4,5,6,7,8,9,10,11]))}}
+  }
+  for(const o of G.objs)drawObj(o,G.t);
+  drawMiners(G.t);
+  drawFx(dt);
+  infoT-=dt;if(infoT<=0){infoT=.5;updateRoomInfo()}
+  if(G.room&&n>S.buff.until&&S.buff.t){S.buff={t:null,until:0}}
+ }
+ tickerStep(dt);
+ }catch(err){console.error('frame error',err);window.__lastErr=String(err&&err.stack||err)}
+ requestAnimationFrame(frame);
+}
+
+/* ====== init ====== */
+function init(){
+ LANG=S.lang||detectLang();document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+ dailyReset();resize();renderLobby();renderHUD();
+ ticker('🌟 '+T('appName')+' · DEMO');
+ requestAnimationFrame(frame);
+ const m=location.hash.match(/room=(\d{6})/);if(m)joinFamily(m[1]);
+}
+window.__hs={S:()=>S,G,enterRoom,castMe,pctFor,openShop,openTopup,startRoom,assignSeats,setLang,giveReward,leaveRoom,watchAd,openChat,openSeats,openNotebook,openReactor,khaoPrompt,startSteal,famPrompt,openInvite,giftMenu,openProfile,save:()=>save()};
+init();
+</script></body></html>
